@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://ktfi1003rpb3"]
+
+[ext_resource type="Script" uid="uid://d2o6sajwc5xdf" path="res://nonogram_main.gd" id="1_lduuv"]
+
+[node name="NonogramMain" type="Control" unique_id=780909222]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_lduuv")

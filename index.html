@@ -1,0 +1,1916 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101827" />
+    <meta
+      name="description"
+      content="Asterhall University — a magical home for puzzles, discovery and player progression."
+    />
+    <title>Asterhall University | Campus, Checkers & Sudoku</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="sudoku.js?v=2"></script>
+    <script defer src="script.js"></script>
+    <style>
+      /* Campus demo only. Existing Welcome, Library, Games, and Hub styles remain unchanged. */
+      .asterhall-campus-preview {
+        max-width: 980px;
+        margin: 0 auto;
+      }
+      .asterhall-campus-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .asterhall-building-tile {
+        min-width: 0;
+        min-height: 194px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 21px 12px 18px;
+        text-align: center;
+        color: #e8dfc9;
+        background: linear-gradient(150deg, #272541, #1b1b34);
+        border: 1px solid #51445f;
+        border-radius: 15px;
+        box-shadow:
+          inset 0 1px 0 #ffffff0b,
+          0 12px 32px #00000025;
+      }
+      .asterhall-building-tile h2,
+      .asterhall-building-name {
+        margin: 0;
+        font-family: inherit;
+        font-size: clamp(1rem, 2.4vw, 1.25rem);
+        font-weight: 700;
+        line-height: 1.3;
+        color: #e8dfc9;
+      }
+      .asterhall-building-shadow {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 108px;
+        height: 77px;
+        margin-bottom: 4px;
+        isolation: isolate;
+      }
+      .asterhall-building-shadow::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        width: 98px;
+        height: 65px;
+        bottom: 0;
+        background: linear-gradient(170deg, #413b64, #22223f 75%);
+        clip-path: polygon(
+          4% 36%,
+          23% 36%,
+          23% 21%,
+          50% 0,
+          77% 21%,
+          77% 36%,
+          96% 36%,
+          96% 100%,
+          4% 100%
+        );
+        filter: drop-shadow(0 5px 6px #0005);
+      }
+      .asterhall-building-shadow::after {
+        content: "";
+        position: absolute;
+        width: 10px;
+        height: 20px;
+        bottom: 0;
+        border: 1px solid #ad8a50;
+        border-radius: 7px 7px 0 0;
+        background: #181b34;
+        box-shadow: 0 0 10px #c5a04b55;
+      }
+      .asterhall-building-shadow .building-glyph {
+        color: #b6a8d4;
+        font-size: 27px;
+        transform: translateY(-7px);
+        text-shadow: 0 0 16px #8f7dc277;
+      }
+      .asterhall-building-shadow .building-light {
+        position: absolute;
+        width: 5px;
+        height: 12px;
+        right: 23px;
+        bottom: 17px;
+        background: #bd9b63;
+        border-radius: 5px 5px 0 0;
+        box-shadow:
+          -53px 0 0 #bd9b63,
+          0 0 12px #c5a04b88;
+        opacity: 0.75;
+      }
+      .asterhall-building-status {
+        display: inline-block;
+        color: #bfb3d1;
+        font-size: 0.82rem;
+        line-height: 1.3;
+      }
+      .asterhall-building-substatus {
+        color: #a79db9;
+        font-size: 0.72rem;
+      }
+      .asterhall-building-status.is-active {
+        padding: 6px 12px;
+        border: 1px solid #c5a04b;
+        border-radius: 999px;
+        color: #f3d88f;
+        background: #c5a04b1b;
+      }
+      button.asterhall-building-action {
+        cursor: pointer;
+        font: inherit;
+        transition:
+          border-color 0.2s,
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      button.asterhall-building-action:hover {
+        transform: translateY(-2px);
+        border-color: #c5a04b;
+        box-shadow:
+          0 12px 36px #00000040,
+          0 0 18px #c5a04b18;
+      }
+      button.asterhall-building-action:focus-visible {
+        outline: 3px solid #c5a04b;
+        outline-offset: 3px;
+      }
+      .asterhall-building-tile.is-open {
+        border-color: #c5a04b;
+        background: linear-gradient(150deg, #2c2945, #1d1c38);
+      }
+      .asterhall-courtyard {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        margin-top: 22px;
+        padding: 25px 12px;
+        border: 1px solid #4e4166;
+        border-radius: 50% / 24%;
+        background: radial-gradient(ellipse at center, #35294a, #1b1b34 78%);
+        text-align: center;
+      }
+      .asterhall-courtyard-ornament {
+        color: #c5a04b;
+        font-size: 30px;
+      }
+      .asterhall-courtyard strong {
+        color: #dfc184;
+        letter-spacing: 0.05em;
+      }
+      .asterhall-courtyard p {
+        margin: 0;
+        color: #b8adcb;
+        font-size: 0.83rem;
+      }
+      .asterhall-campus-footer {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        margin-top: 20px;
+        text-align: center;
+      }
+      .asterhall-campus-footer p {
+        margin: 0;
+        font-size: 0.83rem;
+        color: #b8adcb;
+      }
+      @media (max-width: 460px) {
+        .asterhall-campus-grid {
+          gap: 10px;
+        }
+        .asterhall-building-tile {
+          padding: 15px 7px;
+          min-height: 175px;
+        }
+        .asterhall-building-shadow {
+          transform: scale(0.85);
+          margin-bottom: -3px;
+        }
+        .asterhall-building-status {
+          font-size: 0.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="site-header">
+        <button
+          class="brand"
+          type="button"
+          id="brandHome"
+          aria-label="Asterhall welcome page"
+        >
+          <span class="brand-crest" aria-hidden="true">✦</span>
+          <span class="brand-copy"
+            ><strong>ASTERHALL</strong><small>UNIVERSITY</small></span
+          >
+        </button>
+        <nav class="top-nav" aria-label="Primary navigation">
+          <button type="button" class="nav-link active" id="navWelcome">
+            Welcome
+          </button>
+          <button type="button" class="nav-link" id="navCampus">Campus</button>
+          <button type="button" class="nav-link" id="navHub">Player Hub</button>
+        </nav>
+        <div class="header-actions">
+          <span class="prototype-chip">WORKING PROTOTYPE</span>
+          <button
+            class="header-profile"
+            id="headerProfile"
+            type="button"
+            hidden
+          ></button>
+        </div>
+      </header>
+
+      <main>
+        <section
+          id="welcomeView"
+          class="welcome-view"
+          aria-labelledby="welcomeTitle"
+        >
+          <div class="starfield" aria-hidden="true"></div>
+          <div id="welcomeEffects" aria-hidden="true"></div>
+          <div class="welcome-copy">
+            <p class="eyebrow">WELCOME TO ASTERHALL UNIVERSITY</p>
+            <h1 id="welcomeTitle">
+              Where Knowledge<br /><em>Meets Magic.</em>
+            </h1>
+            <p class="welcome-lede">
+              A place of knowledge, strategy, and discovery. Begin at the Main
+              Hall, explore the grounds, and enter the Puzzle Library to choose
+              your next challenge.
+            </p>
+            <div class="welcome-actions">
+              <button class="btn btn-gold" type="button" id="signupBtn">
+                Sign Up
+              </button>
+              <button class="btn btn-outline" type="button" id="signinBtn">
+                Sign In
+              </button>
+              <button class="btn btn-text" type="button" id="guestBtn">
+                Continue as Guest
+              </button>
+            </div>
+            <div class="landing-notice">
+              <span class="notice-dot"></span> Campus navigation and player
+              records are a local prototype. Sudoku is playable; the remaining
+              games and characters are still in development.
+            </div>
+          </div>
+          <div
+            class="hall-scene"
+            role="img"
+            aria-label="Temporary stylized Main Hall backdrop with three untextured silhouette placeholders for Noodlewild, Bramblepop, and Wyrn"
+          >
+            <div class="hall-haze"></div>
+            <div class="hall-wing wing-left">
+              <div class="wing-roof"></div>
+              <div class="wing-windows"><i></i><i></i><i></i></div>
+            </div>
+            <div class="hall-rotunda">
+              <div class="rotunda-roof"></div>
+              <div class="rotunda-window"></div>
+              <div class="hall-door"></div>
+              <div class="door-crest">✦</div>
+            </div>
+            <div class="hall-wing wing-right">
+              <div class="wing-roof"></div>
+              <div class="wing-windows"><i></i><i></i><i></i></div>
+            </div>
+            <div class="hall-steps"></div>
+            <div class="hall-ground"></div>
+            <div
+              class="placeholder-character noodlewild"
+              title="Noodlewild — silhouette placeholder"
+            >
+              <span class="silhouette-head"></span
+              ><span class="silhouette-body"></span
+              ><span class="silhouette-feet"></span><span class="crate"></span>
+            </div>
+            <div
+              class="placeholder-character bramblepop"
+              title="Bramblepop — silhouette placeholder"
+            >
+              <span class="silhouette-head"></span
+              ><span class="silhouette-body"></span
+              ><span class="silhouette-feet"></span>
+            </div>
+            <div
+              class="placeholder-character wyrn"
+              title="Wyrn — silhouette placeholder"
+            >
+              <span class="silhouette-head"></span
+              ><span class="silhouette-body"></span
+              ><span class="silhouette-feet"></span>
+            </div>
+            <div class="scene-note">
+              TEMPORARY SILHOUETTES • FINAL CHARACTER MODELS TO COME
+            </div>
+          </div>
+        </section>
+
+        <!-- Asterhall University: two-column campus demonstration. -->
+        <section
+          class="campus-view"
+          id="campusView"
+          hidden
+          aria-labelledby="campusTitle"
+        >
+          <div class="page-heading campus-heading">
+            <div>
+              <p class="eyebrow">WELCOME TO ASTERHALL UNIVERSITY</p>
+              <h1 id="campusTitle">Explore the <em>Campus</em></h1>
+              <p class="muted">
+                A glimpse into the future of Asterhall. Discover the places we
+                are building and the games you can explore today.
+              </p>
+            </div>
+            <div class="campus-identity" id="campusIdentity">
+              Guest Explorer · Level 1
+            </div>
+          </div>
+          <!-- ASTERHALL CAMPUS HUD -->
+          <div id="campusHUD">
+            <div class="hud-player">
+              <div class="hud-avatar">✦</div>
+
+              <div class="hud-player-info">
+                <strong id="hudPlayerName"> Guest Explorer </strong>
+
+                <span id="hudPlayerLevel"> University Level 1 </span>
+
+                <div class="hud-xp-track">
+                  <div id="hudXpFill"></div>
+                </div>
+
+                <small id="hudXpText"> 0 / 18 XP </small>
+              </div>
+            </div>
+
+            <div class="hud-right">
+              <div class="hud-merit">
+                <span>✧</span>
+                <strong id="hudMerit">0</strong>
+                <span>Merit</span>
+              </div>
+
+              <button
+                id="hudJournal"
+                class="hud-icon-button"
+                type="button"
+                title="Student Journal"
+                aria-label="Student Journal"
+              >
+                📖
+              </button>
+
+              <button
+                id="hudMenu"
+                class="hud-icon-button"
+                type="button"
+                title="Game Menu"
+                aria-label="Game Menu"
+              >
+                ☰
+              </button>
+              <!-- ASTERHALL — EXPANDABLE GAME MENU -->
+
+              <nav id="campusGameMenu" aria-label="University Menu" hidden>
+                <div class="campus-menu-heading">✦ University Menu ✦</div>
+
+                <button type="button" data-menu-action="profile">
+                  <span class="campus-menu-icon">♟</span>
+                  <strong>Player Profile</strong>
+                  <span>›</span>
+                </button>
+
+                <button type="button" data-menu-action="records">
+                  <span class="campus-menu-icon">▤</span>
+                  <strong>Puzzle Records</strong>
+                  <span>›</span>
+                </button>
+
+                <button type="button" data-menu-action="quests">
+                  <span class="campus-menu-icon">✥</span>
+                  <strong>Quests</strong>
+                  <span>›</span>
+                </button>
+
+                <button type="button" data-menu-action="guide">
+                  <span class="campus-menu-icon">✦</span>
+                  <strong>University Guide</strong>
+                  <span>›</span>
+                </button>
+
+                <button type="button" data-menu-action="settings">
+                  <span class="campus-menu-icon">⚙</span>
+                  <strong>Settings</strong>
+                  <span>›</span>
+                </button>
+
+                <div class="campus-menu-divider"></div>
+
+                <button
+                  type="button"
+                  class="campus-menu-return"
+                  data-menu-action="welcome"
+                >
+                  <span class="campus-menu-icon">↶</span>
+                  <strong>Return to Main Menu</strong>
+                </button>
+
+                <small class="campus-menu-footer"> Asterhall University </small>
+              </nav>
+            </div>
+          </div>
+          <iframe
+            id="campusFrame"
+            title="Asterhall University Campus"
+            allow="fullscreen"
+            style="
+              display: block;
+              width: 100%;
+              height: 80vh;
+              min-height: 520px;
+              border: 2px solid #c5a04b;
+              border-radius: 14px;
+              background: #101a34;
+            "
+          ></iframe>
+
+          <div
+            class="asterhall-campus-preview"
+            aria-label="Planned Asterhall University buildings"
+            hidden
+          >
+            <div class="asterhall-campus-grid">
+              <div
+                class="asterhall-building-tile"
+                aria-label="Main Hall, starting point"
+              >
+                <div class="asterhall-building-shadow" aria-hidden="true">
+                  <span class="building-glyph">✦</span
+                  ><span class="building-light"></span>
+                </div>
+                <h2>Main Hall</h2>
+                <span class="asterhall-building-status">Starting Point</span>
+              </div>
+              <div class="asterhall-building-tile">
+                <div class="asterhall-building-shadow" aria-hidden="true">
+                  <span class="building-glyph">✧</span
+                  ><span class="building-light"></span>
+                </div>
+                <h2>Academic Wing</h2>
+                <span class="asterhall-building-status">Coming Soon</span>
+              </div>
+              <div class="asterhall-building-tile">
+                <div class="asterhall-building-shadow" aria-hidden="true">
+                  <span class="building-glyph">◇</span
+                  ><span class="building-light"></span>
+                </div>
+                <h2>Administration</h2>
+                <span class="asterhall-building-status">Coming Soon</span>
+              </div>
+              <div class="asterhall-building-tile">
+                <div class="asterhall-building-shadow" aria-hidden="true">
+                  <span class="building-glyph">☼</span
+                  ><span class="building-light"></span>
+                </div>
+                <h2>Student Commons</h2>
+                <span class="asterhall-building-status">Coming Soon</span>
+              </div>
+              <div class="asterhall-building-tile">
+                <div class="asterhall-building-shadow" aria-hidden="true">
+                  <span class="building-glyph">✥</span
+                  ><span class="building-light"></span>
+                </div>
+                <h2>Clubs Building</h2>
+                <span class="asterhall-building-status">Coming Soon</span>
+              </div>
+              <div class="asterhall-building-tile">
+                <div class="asterhall-building-shadow" aria-hidden="true">
+                  <span class="building-glyph">⚔</span
+                  ><span class="building-light"></span>
+                </div>
+                <h2>Competitive Division</h2>
+                <span class="asterhall-building-status">Coming Soon</span>
+              </div>
+              <button
+                class="asterhall-building-tile asterhall-building-action"
+                id="parkCard"
+                type="button"
+              >
+                <span class="asterhall-building-shadow" aria-hidden="true"
+                  ><span class="building-glyph">❀</span
+                  ><span class="building-light"></span
+                ></span>
+                <span class="asterhall-building-name">Community Park</span>
+                <span class="asterhall-building-status" id="parkLocationState"
+                  >Unlocks at Level 5</span
+                >
+                <span
+                  class="asterhall-building-substatus"
+                  id="parkLocationFooter"
+                  >Requires Level 5</span
+                >
+              </button>
+              <button
+                class="asterhall-building-tile asterhall-building-action is-open"
+                id="enterLibrary"
+                type="button"
+              >
+                <span class="asterhall-building-shadow" aria-hidden="true"
+                  ><span class="building-glyph">▦</span
+                  ><span class="building-light"></span
+                ></span>
+                <span class="asterhall-building-name">Puzzle Library</span>
+                <span class="asterhall-building-status is-active"
+                  >Enter Library →</span
+                >
+              </button>
+            </div>
+            <div class="asterhall-courtyard">
+              <span class="asterhall-courtyard-ornament" aria-hidden="true"
+                >✧</span
+              >
+              <strong>Circular Courtyard</strong>
+              <p>
+                Future campus centerpiece · Paths connecting every discovery
+              </p>
+            </div>
+            <div class="asterhall-campus-footer">
+              <p>
+                Campus concept preview · The final 3D university will evolve as
+                development continues.
+              </p>
+              <button class="btn btn-gold" type="button" id="heroEnterLibrary">
+                Enter the Puzzle Library →
+              </button>
+            </div>
+          </div>
+        </section>
+        <section
+          class="library-view"
+          id="libraryView"
+          hidden
+          aria-labelledby="libraryTitle"
+        >
+          <button class="back-link" type="button" id="libraryBackCampus">
+            ← Return to Campus
+          </button>
+          <div class="page-heading library-heading">
+            <div>
+              <p class="eyebrow">ASTERHALL UNIVERSITY · PUZZLE LIBRARY</p>
+              <h1 id="libraryTitle">The Puzzle <em>Library</em></h1>
+              <p class="muted">
+                Four challenges. Four paths to mastery. Choose what you would
+                like to study today.
+              </p>
+            </div>
+            <div class="library-count">
+              <strong>04</strong><span>GAMES TO EXPLORE</span>
+            </div>
+          </div>
+          <div
+            id="libraryGrid"
+            class="library-grid"
+            aria-label="Four Puzzle Library games"
+          >
+            <button type="button" class="library-card" data-game="checkers">
+              <span class="library-art library-art-checkers" aria-hidden="true"
+                ><span class="checker-board"
+                  ><i class="checker-piece cp-one"></i
+                  ><i class="checker-piece cp-two"></i
+                  ><i class="checker-piece cp-three"></i
+                  ><i class="checker-piece cp-four"></i></span
+              ></span>
+              <span class="library-card-content"
+                ><span class="library-card-top">STRATEGY · BOARD GAME</span
+                ><strong>Checkers</strong
+                ><span>Outthink your opponent, one move at a time.</span
+                ><span class="library-card-action"
+                  >Explore Checkers →</span
+                ></span
+              >
+            </button>
+            <button type="button" class="library-card" data-game="sudoku">
+              <span class="library-art library-art-sudoku" aria-hidden="true"
+                ><span class="sudoku-art-grid"
+                  ><i>7</i><i></i><i>3</i><i></i><i>5</i><i></i><i>4</i><i></i
+                  ><i>9</i></span
+                ></span
+              >
+              <span class="library-card-content"
+                ><span class="library-card-top">LOGIC · NUMBERS</span
+                ><strong>Sudoku</strong
+                ><span>Find the pattern hidden in every square.</span
+                ><span class="library-card-action">Explore Sudoku →</span></span
+              >
+            </button>
+            <button type="button" class="library-card" data-game="mahjong">
+              <span class="library-art library-art-mahjong" aria-hidden="true"
+                ><span class="mahjong-art-tiles"
+                  ><i>✿</i><i>✦</i><i>☷</i><i>✿</i></span
+                ></span
+              >
+              <span class="library-card-content"
+                ><span class="library-card-top">PATTERNS · TILE MATCHING</span
+                ><strong>Mahjong Solitaire</strong
+                ><span>Clear the tiles with observation and patience.</span
+                ><span class="library-card-action"
+                  >Explore Mahjong Solitaire →</span
+                ></span
+              >
+            </button>
+            <button type="button" class="library-card" data-game="nonograms">
+              <span class="library-art library-art-nonograms" aria-hidden="true"
+                ><span class="nonogram-art-grid"
+                  ><i></i><i class="filled"></i><i class="filled"></i
+                  ><i class="filled"></i><i></i><i class="filled"></i><i></i
+                  ><i></i><i></i><i class="filled"></i><i class="filled"></i
+                  ><i></i><i class="filled"></i><i></i><i class="filled"></i
+                  ><i></i><i class="filled"></i><i class="filled"></i
+                  ><i class="filled"></i><i></i><i></i><i></i
+                  ><i class="filled"></i><i></i><i></i></span
+              ></span>
+              <span class="library-card-content"
+                ><span class="library-card-top"
+                  >DEDUCTION · PICTURE PUZZLES</span
+                ><strong>Nonograms</strong
+                ><span>Reveal a picture, one logical step at a time.</span
+                ><span class="library-card-action"
+                  >Explore Nonograms →</span
+                ></span
+              >
+            </button>
+          </div>
+          <div
+            id="libraryDetail"
+            class="library-detail"
+            hidden
+            aria-live="polite"
+          >
+            <button type="button" class="back-link" id="backToLibraryGrid">
+              ← All Four Games
+            </button>
+            <div class="detail-layout">
+              <div class="detail-main">
+                <p class="eyebrow" id="detailGenre">THE PUZZLE LIBRARY</p>
+                <h2 id="detailName">Checkers</h2>
+                <p class="muted" id="detailDescription"></p>
+                <div class="detail-rule">
+                  <span>DEVELOPMENT STATUS</span
+                  ><strong id="detailGameStatus"
+                    >Game build not yet connected</strong
+                  >
+                  <p id="detailGameStatusText">
+                    We can configure difficulties and test player records while
+                    the actual puzzles are being developed.
+                  </p>
+                </div>
+                <label class="detail-difficulty" for="libraryDifficulty"
+                  >Choose a difficulty<select id="libraryDifficulty">
+                    <option>Beginner</option>
+                    <option>Amateur</option>
+                    <option>Intermediate</option>
+                    <option>Advanced</option>
+                    <option>Expert</option>
+                    <option>Impossible</option>
+                  </select></label
+                >
+                <label
+                  class="detail-difficulty"
+                  id="sudokuModeChooser"
+                  for="librarySudokuMode"
+                  hidden
+                  >How would you like to play?
+                  <select id="librarySudokuMode">
+                    <option value="timed">
+                      Timed Mode · automatic checking + clock penalties
+                    </option>
+                    <option value="classic">
+                      Classic Mode · no timer, check at the end
+                    </option>
+                  </select>
+                </label>
+                <div class="detail-actions">
+                  <button
+                    type="button"
+                    class="btn btn-gold"
+                    id="detailPlaySudoku"
+                    hidden
+                  >
+                    Play Sudoku →
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-gold"
+                    id="detailPlayCheckers"
+                    hidden
+                  >
+                    Play Checkers →
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-gold"
+                    id="detailPlayMahjong"
+                    hidden
+                  >
+                    Play Mahjong →
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline"
+                    id="detailTestResult"
+                  >
+                    Test this Game's Player Record →
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-gold"
+                    id="detailPlayNonograms"
+                    hidden
+                  >
+                    Play Nonograms →
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline"
+                    id="detailViewRecords"
+                  >
+                    View All My Records
+                  </button>
+                </div>
+                <p class="fine-print" id="detailGameplayNote">
+                  Selected difficulty is separate from your mastery rank. Games
+                  other than Sudoku are not playable yet.
+                </p>
+              </div>
+              <aside class="detail-stats">
+                <span class="detail-emblem" id="detailEmblem" aria-hidden="true"
+                  >♟</span
+                >
+                <p class="eyebrow">YOUR RECORD</p>
+                <h3 id="detailRecordTitle">Checkers Progress</h3>
+                <div id="detailStats"></div>
+                <p class="fine-print">
+                  Mastery ranks will advance through demonstrated skill after
+                  their requirements are finalized.
+                </p>
+              </aside>
+            </div>
+          </div>
+          <div class="library-footnote" id="libraryFootnote">
+            Games are accessible only after entering this library from the
+            campus screen. Categories will be introduced later when the library
+            grows to around 12+ games.
+          </div>
+        </section>
+
+        <!-- Checkers, Sudoku, and Mahjong are playable after their Godot exports are placed in games/. Nonograms planned. -->
+
+        <section id="checkersView" hidden>
+          <button type="button" class="back-link" id="checkersBackLibrary">
+            ← Return to Puzzle Library
+          </button>
+
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">PUZZLE LIBRARY · NOW PLAYING</p>
+              <h1>Asterhall <em>Checkers</em></h1>
+            </div>
+          </div>
+
+          <iframe
+            id="checkersFrame"
+            title="Asterhall Checkers"
+            allowfullscreen
+            style="
+              display: block;
+              width: 100%;
+              height: 80vh;
+              min-height: 520px;
+              border: 2px solid #c5a04b;
+              border-radius: 14px;
+              background: #15182f;
+            "
+          ></iframe>
+        </section>
+
+        <section id="mahjongView" hidden>
+          <button type="button" class="back-link" id="mahjongBackLibrary">
+            ← Return to Puzzle Library
+          </button>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">PUZZLE LIBRARY · NOW PLAYING</p>
+              <h1>Asterhall <em>Mahjong Solitaire</em></h1>
+            </div>
+          </div>
+          <iframe
+            id="mahjongFrame"
+            title="Asterhall Mahjong Solitaire"
+            allowfullscreen
+            style="
+              display: block;
+              width: 100%;
+              height: 80vh;
+              min-height: 520px;
+              border: 2px solid #c5a04b;
+              border-radius: 14px;
+              background: #15182f;
+            "
+          ></iframe>
+        </section>
+
+        <!-- ASTERHALL NONOGRAMS -->
+        <section id="nonogramsView" hidden>
+          <button type="button" class="back-link" id="nonogramsBackLibrary">
+            ← Return to Puzzle Library
+          </button>
+
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">PUZZLE LIBRARY · NOW PLAYING</p>
+              <h1>Asterhall <em>Nonograms</em></h1>
+            </div>
+          </div>
+
+          <iframe
+            id="nonogramsFrame"
+            title="Asterhall Nonograms"
+            allowfullscreen
+            style="
+              display: block;
+              width: 100%;
+              height: 80vh;
+              min-height: 520px;
+              border: 2px solid #c5a04b;
+              border-radius: 14px;
+              background: #15182f;
+            "
+          ></iframe>
+        </section>
+
+        <section
+          id="sudokuView"
+          class="sudoku-view"
+          hidden
+          aria-labelledby="sudokuTitle"
+        >
+          <button type="button" class="back-link" id="sudokuBackLibrary">
+            ← Return to Puzzle Library
+          </button>
+          <div class="sudoku-heading">
+            <div>
+              <p class="eyebrow">PUZZLE LIBRARY · NOW PLAYING</p>
+              <h1 id="sudokuTitle">Sudoku <em>Chamber</em></h1>
+              <p class="muted">
+                Fill every row, column, and 3 × 3 square with the numbers 1–9,
+                each used once.
+              </p>
+            </div>
+            <div class="sudoku-session-meta">
+              <span class="sudoku-difficulty-badge" id="sudokuDifficulty"
+                >Beginner</span
+              >
+              <span class="sudoku-mode-badge" id="sudokuModeBadge"
+                >Timed Mode</span
+              >
+              <span class="sudoku-clock" id="sudokuTimer" role="timer"
+                >00:00</span
+              >
+              <span class="sudoku-mode-untimed" id="sudokuUntimed" hidden
+                >No Timer</span
+              >
+              <span
+                class="sudoku-penalty-flash"
+                id="sudokuPenaltyFlash"
+                hidden
+                aria-hidden="true"
+                >+3s</span
+              >
+            </div>
+          </div>
+          <div class="sudoku-layout">
+            <div class="sudoku-game-panel">
+              <div class="sudoku-game-topline">
+                <span id="sudokuFilledCount">0 / 81 filled</span
+                ><span id="sudokuPuzzleId">Unique puzzle</span>
+              </div>
+              <div class="sudoku-board-shell">
+                <div
+                  id="sudokuBoard"
+                  class="sudoku-board"
+                  role="grid"
+                  aria-label="9 by 9 Sudoku puzzle"
+                ></div>
+                <div
+                  id="sudokuPausedOverlay"
+                  class="sudoku-pause-overlay"
+                  hidden
+                >
+                  <span>✧</span><strong>Puzzle Paused</strong>
+                  <p>Resume when you are ready.</p>
+                  <button
+                    type="button"
+                    class="btn btn-gold"
+                    id="sudokuResumeOverlay"
+                  >
+                    Resume Puzzle
+                  </button>
+                </div>
+              </div>
+              <div
+                class="sudoku-number-pad"
+                id="sudokuNumberPad"
+                aria-label="Choose a number"
+              >
+                <button type="button" data-digit="1">1</button
+                ><button type="button" data-digit="2">2</button
+                ><button type="button" data-digit="3">3</button
+                ><button type="button" data-digit="4">4</button
+                ><button type="button" data-digit="5">5</button
+                ><button type="button" data-digit="6">6</button
+                ><button type="button" data-digit="7">7</button
+                ><button type="button" data-digit="8">8</button
+                ><button type="button" data-digit="9">9</button>
+              </div>
+              <p class="sudoku-pad-hint" id="sudokuPadHint">
+                Completed numbers fade after all nine have been filled
+                correctly.
+              </p>
+              <p
+                id="sudokuMessage"
+                class="sudoku-message"
+                role="status"
+                aria-live="polite"
+              >
+                Choose a square, then select a number or use your keyboard.
+              </p>
+            </div>
+            <aside class="sudoku-tools-panel">
+              <p class="eyebrow">YOUR PUZZLE TOOLS</p>
+              <h2>Study Desk</h2>
+              <div class="sudoku-actions-grid">
+                <button
+                  type="button"
+                  class="sudoku-tool"
+                  id="sudokuNotes"
+                  aria-pressed="false"
+                >
+                  <span>✎</span><strong>Notes: Off</strong
+                  ><small>Toggle with N</small>
+                </button>
+                <button type="button" class="sudoku-tool" id="sudokuErase">
+                  <span>⌫</span><strong>Erase</strong><small>Backspace</small>
+                </button>
+                <button type="button" class="sudoku-tool" id="sudokuUndo">
+                  <span>↶</span><strong>Undo</strong><small>Last move</small>
+                </button>
+                <button
+                  type="button"
+                  class="sudoku-tool"
+                  id="sudokuCheck"
+                  hidden
+                >
+                  <span>✓</span><strong>Check Answers</strong
+                  ><small>After filling every square</small>
+                </button>
+              </div>
+              <div class="sudoku-rulebook">
+                <h3>How to Play</h3>
+                <p>
+                  Every row, column and 3 × 3 box must contain the digits 1–9,
+                  without repeats. Gold digits are fixed clues; blue-white
+                  digits are yours.
+                </p>
+                <p>
+                  Select a square and use the number pad or keyboard. Notes let
+                  you pencil in possible answers.
+                </p>
+                <p id="sudokuModeHelp">
+                  Timed Mode checks entries as you play. Wrong guesses are
+                  rejected and add time: Beginner +3s, Amateur +4s, Intermediate
+                  +5s, Advanced +7s, Expert +9s, Impossible +12s.
+                </p>
+              </div>
+              <div class="sudoku-secondary-actions">
+                <button
+                  type="button"
+                  class="btn btn-outline btn-small"
+                  id="sudokuPause"
+                >
+                  Pause Timer</button
+                ><button
+                  type="button"
+                  class="btn btn-outline btn-small"
+                  id="sudokuReset"
+                >
+                  Clear My Entries</button
+                ><button
+                  type="button"
+                  class="btn btn-text btn-small"
+                  id="sudokuNew"
+                >
+                  New Puzzle
+                </button>
+              </div>
+              <p class="fine-print">
+                Choose Timed or Classic before starting a puzzle in the library.
+                Your choice and unfinished grid save together. No switching
+                modes mid-puzzle. XP is granted only for a verified solved grid;
+                XP amounts are provisional.
+              </p>
+            </aside>
+          </div>
+          <div id="sudokuWin" class="sudoku-win" hidden aria-live="polite">
+            <div class="sudoku-win-star" aria-hidden="true">✦</div>
+            <p class="eyebrow">A CHALLENGE COMPLETE</p>
+            <h2>Beautifully Solved!</h2>
+            <p id="sudokuWinSummary"></p>
+            <div class="sudoku-win-reward" id="sudokuWinReward"></div>
+            <div class="sudoku-win-actions">
+              <button type="button" class="btn btn-gold" id="sudokuPlayAgain">
+                Solve Another →</button
+              ><button
+                type="button"
+                class="btn btn-outline"
+                id="sudokuSeeRecords"
+              >
+                See My Records
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="hubView"
+          class="hub-view"
+          hidden
+          aria-labelledby="hubTitle"
+        >
+          <div class="hub-intro">
+            <div class="profile-heading">
+              <div class="profile-university-crest">✦</div>
+
+              <div class="profile-university-banner">
+                <span>❧</span>
+                <strong>Asterhall University</strong>
+                <span>❧</span>
+              </div>
+
+              <h1 id="hubTitle" class="profile-title-ribbon">Player Profile</h1>
+            </div>
+
+            <p id="hubGreeting" hidden></p>
+
+            <div class="hub-toolbar">
+              <button type="button" id="signOutBtn" hidden>Sign Out</button>
+
+              <button
+                type="button"
+                id="backCampus"
+                class="profile-close"
+                title="Return to Campus"
+                aria-label="Close Student Profile"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+          <div id="guestBanner" class="guest-banner" hidden>
+            <div>
+              <strong>Guest Explorer</strong>
+              <p>
+                Your University Level caps at 10. Your progress can be
+                transferred when you create a demo student profile.
+              </p>
+            </div>
+            <button
+              class="btn btn-gold btn-small"
+              id="upgradeGuest"
+              type="button"
+            >
+              Create Student Profile
+            </button>
+          </div>
+          <div class="dashboard-layout profile-layout">
+            <aside class="player-sidebar">
+              <div class="identity-card card-surface">
+                <div class="avatar-silhouette" aria-hidden="true">
+                  <span></span>
+                </div>
+                <p class="eyebrow">ASTERHALL IDENTITY</p>
+                <h2 id="profileName">Guest Explorer</h2>
+                <p id="accountType" class="profile-subtitle">Guest profile</p>
+                <div class="rank-banner">
+                  ✦ <span id="playerLevel">University Level 1</span>
+                </div>
+              </div>
+              <div class="level-card card-surface">
+                <div class="section-line">
+                  <span>UNIVERSITY XP</span><strong id="xpCount">0 XP</strong>
+                </div>
+                <div
+                  class="progress-track"
+                  role="progressbar"
+                  aria-label="University XP progress"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                  id="xpProgress"
+                >
+                  <div id="xpFill" class="progress-fill"></div>
+                </div>
+                <p class="fine-print" id="xpDetail">Your next level awaits.</p>
+              </div>
+              <div class="currency-card card-surface">
+                <div>
+                  <span class="currency-symbol">✧</span>
+                  <div>
+                    <small>YOUR MERIT</small
+                    ><strong id="meritBalance">0</strong>
+                  </div>
+                </div>
+                <p class="fine-print">Merit is separate from University XP.</p>
+              </div>
+            </aside>
+            <div class="hub-main">
+              <div
+                class="tab-list profile-navigation"
+                role="tablist"
+                aria-label="Player hub sections"
+              >
+                <button
+                  type="button"
+                  class="tab active"
+                  data-tab="overview"
+                  role="tab"
+                  aria-selected="true"
+                >
+                  Overview
+                </button>
+                <button
+                  type="button"
+                  class="tab"
+                  data-tab="records"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  Puzzle Records
+                </button>
+                <button
+                  class="tab"
+                  data-tab="history"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  Statistics
+                </button>
+                <button
+                  type="button"
+                  class="tab"
+                  data-tab="campus"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  Achievements
+                </button>
+                <button
+                  type="button"
+                  class="tab"
+                  data-tab="profile"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  Titles & Prestige
+                </button>
+                <button
+                  type="button"
+                  class="tab"
+                  data-tab="quests"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  Quests
+                </button>
+
+                <button
+                  type="button"
+                  class="tab"
+                  data-tab="guide"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  University Guide
+                </button>
+
+                <button
+                  type="button"
+                  class="tab"
+                  data-tab="settings"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  Settings
+                </button>
+              </div>
+              <!-- ASTERHALL — QUESTS -->
+
+              <section class="tab-panel" id="tab-quests" role="tabpanel" hidden>
+                <div id="royalQuestContent"></div>
+              </section>
+
+              <!-- ASTERHALL — UNIVERSITY GUIDE -->
+
+              <section class="tab-panel" id="tab-guide" role="tabpanel" hidden>
+                <div id="royalGuideContent"></div>
+              </section>
+
+              <!-- ASTERHALL — SETTINGS -->
+
+              <section
+                class="tab-panel"
+                id="tab-settings"
+                role="tabpanel"
+                hidden
+              >
+                <div id="royalSettingsContent"></div>
+              </section>
+              <section class="tab-panel" id="tab-overview" role="tabpanel">
+                <div class="royal-overview-grid">
+                  <!-- STUDENT IDENTITY -->
+
+                  <div class="royal-panel royal-identity">
+                    <div class="royal-portrait">
+                      <span class="portrait-laurel left">❧</span>
+
+                      <div class="portrait-medallion">
+                        <div class="portrait-silhouette"></div>
+                      </div>
+
+                      <span class="portrait-laurel right">❧</span>
+                      <span class="portrait-gem">◆</span>
+                    </div>
+
+                    <div class="royal-student-info">
+                      <h2 id="overviewPlayerName">Student</h2>
+
+                      <div id="overviewAccountType">University Student</div>
+
+                      <div id="overviewPlayerLevel">University Level 1</div>
+
+                      <div class="royal-ornament-line">
+                        <span>◆</span>
+                      </div>
+
+                      <div class="royal-xp-bar">
+                        <div id="overviewXPFill"></div>
+
+                        <strong id="overviewXPDetail"> 0 / 18 XP </strong>
+                      </div>
+
+                      <small id="overviewTotalXP">0 XP</small>
+                    </div>
+
+                    <div class="royal-level-shield">
+                      <div class="level-shield-inner">
+                        <span>Level</span>
+                        <strong id="overviewLevelNumber">1</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- CAMPUS PRESTIGE -->
+
+                  <div class="royal-panel royal-prestige">
+                    <h3 class="royal-ribbon">
+                      <span>♜</span>
+                      Campus Prestige
+                    </h3>
+
+                    <div class="prestige-display">
+                      <div class="prestige-pennant">✦</div>
+
+                      <div class="prestige-crest">
+                        <div class="prestige-shield">✦</div>
+                        <div class="prestige-book">📖</div>
+                      </div>
+
+                      <div class="prestige-pennant">✦</div>
+                    </div>
+
+                    <div class="prestige-rank-banner">Unranked</div>
+
+                    <small>University Rank</small>
+                  </div>
+
+                  <!-- ACTIVE TITLE -->
+
+                  <div class="royal-panel royal-active-title">
+                    <h3 class="royal-ribbon">
+                      <span>❧</span>
+                      Active Title
+                    </h3>
+
+                    <div class="equipped-title">
+                      <span>❧</span>
+                      <strong>None Equipped</strong>
+                      <span>❧</span>
+                    </div>
+
+                    <button
+                      class="royal-small-button"
+                      type="button"
+                      disabled
+                      title="Titles are not available yet"
+                    >
+                      ⇄ Change Title
+                    </button>
+                  </div>
+
+                  <!-- FEATURED ACHIEVEMENTS -->
+
+                  <div class="royal-panel royal-achievements">
+                    <h3 class="royal-ribbon">
+                      <span>🏆</span>
+                      Featured Achievements
+                    </h3>
+
+                    <div class="featured-achievement-grid">
+                      <div class="featured-achievement">
+                        <div class="achievement-medallion">◇</div>
+                        <span>Empty Slot</span>
+                      </div>
+
+                      <div class="featured-achievement">
+                        <div class="achievement-medallion">◇</div>
+                        <span>Empty Slot</span>
+                      </div>
+
+                      <div class="featured-achievement">
+                        <div class="achievement-medallion">◇</div>
+                        <span>Empty Slot</span>
+                      </div>
+
+                      <button
+                        class="royal-small-button showcase-button"
+                        type="button"
+                        disabled
+                        title="Achievement customization is coming later"
+                      >
+                        ⚙ Customize Showcase
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- TOP PUZZLE MASTERY -->
+
+                  <div class="royal-panel royal-mastery">
+                    <h3 class="royal-ribbon">
+                      <span>▥</span>
+                      Top Puzzle Mastery
+                    </h3>
+
+                    <div id="masteryGrid" class="mastery-grid"></div>
+                  </div>
+
+                  <!-- UNIVERSITY PROGRESS -->
+
+                  <div class="royal-panel royal-progress">
+                    <h3 class="royal-ribbon">
+                      <span>✦</span>
+                      University Progress
+                    </h3>
+
+                    <div class="royal-progress-content">
+                      <div class="royal-stat-list">
+                        <div class="royal-stat">
+                          <span class="royal-stat-icon">▤</span>
+                          <span>Puzzles Completed</span>
+                          <strong id="totalCompleted">0</strong>
+                        </div>
+
+                        <div class="royal-stat">
+                          <span class="royal-stat-icon">🏆</span>
+                          <span>Total Wins</span>
+                          <strong id="totalWins">0</strong>
+                        </div>
+
+                        <div class="royal-stat">
+                          <span class="royal-stat-icon">★</span>
+                          <span>Achievements</span>
+                          <strong id="achievementCount">0</strong>
+                        </div>
+
+                        <div class="royal-stat">
+                          <span class="royal-stat-icon">✧</span>
+                          <span>Total Merit</span>
+                          <strong id="overviewMerit">0</strong>
+                        </div>
+
+                        <div class="royal-stat">
+                          <span class="royal-stat-icon">◷</span>
+                          <span>Recorded Game Time</span>
+                          <strong id="overviewPlaytime">—</strong>
+                        </div>
+                      </div>
+
+                      <div class="university-pennant">
+                        <span>✦</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="royal-profile-footer">
+                  <kbd>TAB</kbd> Return to Campus
+                </div>
+                <div class="content-panel test-panel">
+                  <div class="panel-heading">
+                    <div>
+                      <p class="eyebrow">DEVELOPMENT WORKBENCH</p>
+                      <h3>Test the Player System</h3>
+                    </div>
+                    <span class="subtle-label">Demo events only</span>
+                  </div>
+                  <p class="muted">
+                    Add a simulated result for any of our four starting games to
+                    test saved records, XP, levels, and the proposed Beginner
+                    milestone. This does not represent real gameplay.
+                  </p>
+                  <form id="testResultForm" class="test-form">
+                    <label
+                      >Game<select id="testGame" required>
+                        <option value="sudoku">Sudoku</option>
+                        <option value="checkers">Checkers</option>
+                        <option value="mahjong">Mahjong Solitaire</option>
+                        <option value="nonograms">Nonograms</option>
+                      </select></label
+                    >
+                    <label
+                      >Difficulty<select id="testDifficulty" required>
+                        <option>Beginner</option>
+                        <option>Amateur</option>
+                        <option>Intermediate</option>
+                        <option>Advanced</option>
+                        <option>Expert</option>
+                        <option>Impossible</option>
+                      </select></label
+                    >
+                    <label id="testOutcomeLabel" hidden
+                      >Result<select id="testOutcome">
+                        <option value="won">Won</option>
+                        <option value="lost">Lost</option>
+                        <option value="draw">Draw</option>
+                      </select></label
+                    >
+                    <label
+                      >Duration (seconds)<input
+                        type="number"
+                        id="testDuration"
+                        min="1"
+                        max="86400"
+                        value="120"
+                        required
+                    /></label>
+                    <button type="submit" class="btn btn-gold">
+                      Add Test Result
+                    </button>
+                  </form>
+                  <p class="fine-print">
+                    Prototype XP amounts are test-only. In this demo, puzzle
+                    completions and Checkers wins earn test XP, losses/draws
+                    earn 0, and 10 Beginner Sudoku completions award a proposed
+                    one-time 100 Merit.
+                  </p>
+                </div>
+              </section>
+              <section
+                class="tab-panel"
+                id="tab-records"
+                role="tabpanel"
+                hidden
+              >
+                <div id="recordsContent" class="royal-records-layout"></div>
+              </section>
+              <section
+                class="tab-panel"
+                id="tab-history"
+                role="tabpanel"
+                hidden
+              >
+                <div class="content-panel">
+                  <div class="panel-heading">
+                    <div>
+                      <p class="eyebrow">YOUR STORY SO FAR</p>
+                      <h3>Recent Activity</h3>
+                    </div>
+                  </div>
+                  <div id="historyContent"></div>
+                </div>
+              </section>
+              <section class="tab-panel" id="tab-campus" role="tabpanel" hidden>
+                <div id="achievementContent"></div>
+                <div class="content-panel">
+                  <div class="panel-heading">
+                    <div>
+                      <p class="eyebrow">OPEN THE DOORS</p>
+                      <h3>Campus Access</h3>
+                    </div>
+                  </div>
+                  <div id="campusContent" class="campus-grid"></div>
+                </div>
+              </section>
+              <section
+                class="tab-panel"
+                id="tab-profile"
+                role="tabpanel"
+                hidden
+              >
+                <div id="titlesContent"></div>
+                <div class="content-panel">
+                  <div class="panel-heading">
+                    <div>
+                      <p class="eyebrow">STUDENT RECORD</p>
+                      <h3>Profile & amp; Data</h3>
+                    </div>
+                  </div>
+                  <div id="profileContent" class="profile-content"></div>
+                  <div class="profile-buttons">
+                    <button
+                      class="btn btn-outline btn-small"
+                      id="viewIntroBtn"
+                      type="button"
+                    >
+                      View Introduction</button
+                    ><button
+                      class="btn btn-outline btn-small"
+                      id="exportDataBtn"
+                      type="button"
+                    >
+                      Export Demo Data (.json)</button
+                    ><button
+                      class="btn btn-danger btn-small"
+                      id="resetDataBtn"
+                      type="button"
+                    >
+                      Reset Current Profile
+                    </button>
+                  </div>
+                  <p class="fine-print">
+                    Data is kept only in this browser's local storage. It is not
+                    an online account, secure game save, or synchronized across
+                    devices.
+                  </p>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer class="site-footer">
+        <span>✦ ASTERHALL UNIVERSITY</span
+        ><span
+          >An early Myrithen Studios prototype • Local-only profiles • Playable
+          Checkers and Sudoku · Four starting games</span
+        >
+      </footer>
+    </div>
+    <!-- ASTERHALL — GAME SETTINGS -->
+
+    <dialog
+      id="asterhallSettingsDialog"
+      class="app-dialog"
+      aria-labelledby="settingsTitle"
+    >
+      <div class="settings-heading">
+        <h2 id="settingsTitle">✦ Game Settings</h2>
+
+        <button
+          type="button"
+          id="closeAsterhallSettings"
+          aria-label="Close Settings"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="settings-grid">
+        <section class="settings-section">
+          <h3>♫ Audio</h3>
+
+          <label class="settings-row">
+            Master Volume
+            <output data-setting-value="masterVolume">80%</output>
+            <input type="range" min="0" max="100" data-setting="masterVolume" />
+          </label>
+
+          <label class="settings-row">
+            Music Volume
+            <output data-setting-value="musicVolume">60%</output>
+            <input type="range" min="0" max="100" data-setting="musicVolume" />
+          </label>
+
+          <label class="settings-row">
+            Sound Effects
+            <output data-setting-value="effectsVolume">80%</output>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              data-setting="effectsVolume"
+            />
+          </label>
+
+          <label class="settings-row">
+            Character Voices
+            <output data-setting-value="voiceVolume">100%</output>
+            <input type="range" min="0" max="100" data-setting="voiceVolume" />
+          </label>
+        </section>
+
+        <section class="settings-section">
+          <h3>◇ Display</h3>
+
+          <label class="settings-row">
+            Graphics Quality
+            <select data-setting="graphicsQuality">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+
+          <label class="settings-toggle">
+            Interface Animations
+            <input type="checkbox" data-setting="interfaceAnimations" />
+          </label>
+
+          <h3>⚙ Gameplay</h3>
+
+          <label class="settings-row">
+            Camera Sensitivity
+            <output data-setting-value="cameraSensitivity">50%</output>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              data-setting="cameraSensitivity"
+            />
+          </label>
+
+          <label class="settings-toggle">
+            Interaction Prompts
+            <input type="checkbox" data-setting="interactionPrompts" />
+          </label>
+        </section>
+      </div>
+
+      <p class="settings-note">
+        Preferences save automatically. Some settings will take effect in future
+        updates.
+      </p>
+
+      <div class="settings-footer">
+        <button
+          type="button"
+          id="restoreAsterhallSettings"
+          class="royal-small-button"
+        >
+          Restore Defaults
+        </button>
+
+        <button
+          type="button"
+          id="finishAsterhallSettings"
+          class="royal-small-button"
+        >
+          Return to Campus
+        </button>
+      </div>
+    </dialog>
+    <dialog id="accountDialog" class="app-dialog" aria-labelledby="dialogTitle">
+      <form method="dialog" id="accountForm">
+        <button
+          class="dialog-close"
+          value="cancel"
+          aria-label="Close dialog"
+          type="button"
+        >
+          ×
+        </button>
+        <p class="eyebrow">YOUR JOURNEY BEGINS</p>
+        <h2 id="dialogTitle">Create a Demo Profile</h2>
+        <p class="muted" id="dialogDescription">
+          This is a local prototype, not real registration.
+        </p>
+        <div id="accountFormBody">
+          <label for="accountName">Display name</label
+          ><input
+            id="accountName"
+            type="text"
+            maxlength="24"
+            minlength="2"
+            autocomplete="off"
+            placeholder="Your student name"
+          />
+          <!-- ASTERHALL CHARACTER SELECTION -->
+          <div id="studentCharacterSelector">
+            <h3>Choose Your Character</h3>
+
+            <div class="student-character-wheel">
+              <button
+                type="button"
+                class="student-wheel-arrow"
+                id="studentPrevious"
+                aria-label="Previous character"
+              >
+                ❮
+              </button>
+
+              <div
+                class="student-character-option is-selected"
+                data-character="boy"
+              >
+                <img
+                  src="assets/student-boy-portrait.png"
+                  alt="Boy student"
+                  draggable="false"
+                />
+                <span>Boy</span>
+              </div>
+
+              <div class="student-character-option" data-character="girl">
+                <img
+                  src="assets/student-girl-portrait.png"
+                  alt="Girl student"
+                  draggable="false"
+                />
+                <span>Girl</span>
+              </div>
+
+              <button
+                type="button"
+                class="student-wheel-arrow"
+                id="studentNext"
+                aria-label="Next character"
+              >
+                ❯
+              </button>
+            </div>
+
+            <input type="hidden" id="selectedStudentCharacter" value="boy" />
+          </div>
+          <fieldset id="transferChoice" hidden>
+            <legend>Guest progress</legend>
+            <label
+              ><input type="radio" name="transfer" value="transfer" checked />
+              Transfer guest progress</label
+            ><label
+              ><input type="radio" name="transfer" value="fresh" /> Start
+              fresh</label
+            >
+          </fieldset>
+        </div>
+        <p id="dialogError" class="field-error" aria-live="polite"></p>
+        <button
+          class="btn btn-gold dialog-submit"
+          id="accountSubmit"
+          value="submit"
+          type="submit"
+        >
+          Create Demo Student
+        </button>
+      </form>
+    </dialog>
+    <dialog
+      id="introDialog"
+      class="app-dialog intro-dialog"
+      aria-labelledby="introTitle"
+    >
+      <div class="intro-ornament">✦</div>
+      <p class="eyebrow">AN INVITATION TO ASTERHALL</p>
+      <h2 id="introTitle">The Gates Are Open.</h2>
+      <p>
+        In these halls, every curious mind can discover a new challenge. Learn
+        from your instructors, explore the campus, and carve your own path
+        through its puzzles.
+      </p>
+      <p class="fine-print">
+        Intro cutscene placeholder — cinematic sequence to be added later.
+      </p>
+      <button class="btn btn-gold" id="enterUniversityBtn" type="button">
+        Enter the University →
+      </button>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- ASTERHALL CHECKERS MATCH RESULTS -->
+    <dialog
+      id="checkersResultDialog"
+      class="checkers-result-dialog"
+      aria-labelledby="checkersResultTitle"
+    >
+      <div class="checkers-result-content">
+        <div class="checkers-result-emblem">✦</div>
+
+        <p class="checkers-result-university">ASTERHALL UNIVERSITY</p>
+
+        <h2 id="checkersResultTitle">VICTORY!</h2>
+
+        <p id="checkersResultDescription">Your match has concluded.</p>
+
+        <div class="checkers-result-stats">
+          <div>
+            <span>Difficulty</span>
+            <strong id="checkersResultDifficulty">—</strong>
+          </div>
+
+          <div>
+            <span><span>Duration</span></span>
+            <strong id="checkersResultDuration">—</strong>
+          </div>
+
+          <div>
+            <span>Result</span>
+            <strong id="checkersResultOutcome">—</strong>
+          </div>
+
+          <div>
+            <span>XP Earned</span>
+            <strong id="checkersResultXP">+0 XP</strong>
+          </div>
+        </div>
+
+        <div class="checkers-result-actions">
+          <button id="checkersResultRematch" type="button">Play Again</button>
+
+          <button id="checkersResultRecords" type="button">View Records</button>
+
+          <button id="checkersResultLibrary" type="button">
+            Return to Puzzle Library
+          </button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="questJournalDialog" class="asterhall-quest-dialog">
+      <header class="quest-journal-header">
+        <h2>✦ Student Quest Journal</h2>
+
+        <button
+          type="button"
+          class="quest-journal-close"
+          aria-label="Close Quest Journal"
+          onclick="this.closest('dialog').close()"
+        >
+          ×
+        </button>
+      </header>
+
+      <div class="quest-journal-tabs">
+        <button type="button" data-quest-category="daily" class="active">
+          Daily Quests
+        </button>
+
+        <button type="button" data-quest-category="weekly">
+          Weekly Quests
+        </button>
+
+        <button type="button" data-quest-category="journey">
+          University Journey
+        </button>
+      </div>
+
+      <div id="questJournalContent"></div>
+
+      <footer class="quest-journal-footer">
+        <button
+          type="button"
+          class="royal-small-button"
+          onclick="this.closest('dialog').close()"
+        >
+          Return to Campus
+        </button>
+      </footer>
+    </dialog>
+  </body>
+</html>

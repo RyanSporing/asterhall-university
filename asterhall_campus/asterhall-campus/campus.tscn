@@ -1,0 +1,288 @@
+[gd_scene format=3 uid="uid://bq1vfkf5eknj0"]
+
+[ext_resource type="PackedScene" uid="uid://dkvvb0tl08eyn" path="res://assets/Asterhall_Campus_Demo_Polished.glb" id="1_64puj"]
+[ext_resource type="Script" uid="uid://bmlgop4synsw5" path="res://free_camera.gd" id="2_mcqnh"]
+[ext_resource type="PackedScene" uid="uid://dvrk701nl8pyo" path="res://assets/Asterhall_Surrounding_Landscape_Refined.glb" id="3_64puj"]
+[ext_resource type="Script" uid="uid://dymj0ov7r8cri" path="res://player.gd" id="4_nof5c"]
+[ext_resource type="Script" uid="uid://bbxsmkf287wm" path="res://campus_collisions.gd" id="5_64puj"]
+[ext_resource type="Script" uid="uid://cdrli5gu5fbxn" path="res://puzzle_library_entrance.gd" id="6_08a23"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_om7lw"]
+sky_top_color = Color(0.38039216, 0.6, 0.8117647, 1)
+sky_horizon_color = Color(0.76862746, 0.8745098, 0.9490196, 1)
+ground_bottom_color = Color(0.32156864, 0.43137255, 0.28235295, 1)
+ground_horizon_color = Color(0.63529414, 0.72156864, 0.627451, 1)
+
+[sub_resource type="Sky" id="Sky_nof5c"]
+sky_material = SubResource("ProceduralSkyMaterial_om7lw")
+
+[sub_resource type="Environment" id="Environment_yeiif"]
+background_mode = 2
+sky = SubResource("Sky_nof5c")
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.972549, 0.9372549, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yeiif"]
+size = Vector3(347, 1, 200)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_yeiif"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_yeiif"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vnn0b"]
+size = Vector3(2, 14, 189)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_om7lw"]
+size = Vector3(2, 14, 189)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2cfhm"]
+size = Vector3(338, 14, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_feee3"]
+size = Vector3(338, 14, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_68n85"]
+size = Vector3(9, 4, 4)
+
+[node name="AsterhallCampus" type="Node3D" unique_id=677409602]
+
+[node name="CampusModel" parent="." unique_id=169567967 instance=ExtResource("1_64puj")]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1345717926]
+transform = Transform3D(1, 0, 0, 0, 0.7071067, 0.7071067, 0, -0.7071067, 0.7071067, 0, 0, 0)
+light_energy = 0.1
+shadow_enabled = true
+shadow_bias = 0.2
+shadow_normal_bias = 3.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1093844582]
+environment = SubResource("Environment_yeiif")
+
+[node name="FreeCamera" type="Camera3D" parent="." unique_id=1272796898]
+process_mode = 4
+transform = Transform3D(1, 0, 0, 0, 0.83867055, 0.54463905, 0, -0.54463905, 0.83867055, 0, 75, 180)
+near = 0.2
+far = 1500.0
+script = ExtResource("2_mcqnh")
+
+[node name="Asterhall_Surrounding_Landscape_Refined" parent="." unique_id=256622027 instance=ExtResource("3_64puj")]
+
+[node name="entranceLettering" type="Node3D" parent="." unique_id=166763185]
+
+[node name="A" type="Label3D" parent="entranceLettering" unique_id=1081490707]
+transform = Transform3D(0.97381777, -0.22733015, 0, 0.22733015, 0.97381777, 0, 0, 0, 1, -4.5387483, 11.646555, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "A"
+font_size = 70
+outline_size = 0
+
+[node name="S" type="Label3D" parent="entranceLettering" unique_id=743312]
+transform = Transform3D(0.97367007, -0.22796181, 0, 0.22796181, 0.97367007, 0, 0, 0, 1, -4.085572, 11.719709, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "S"
+font_size = 70
+outline_size = 0
+
+[node name="T" type="Label3D" parent="entranceLettering" unique_id=2133606323]
+transform = Transform3D(0.98482007, -0.17357886, 0, 0.17357886, 0.98482007, 0, 0, 0, 1, -3.6231933, 11.812352, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "T"
+font_size = 70
+outline_size = 0
+
+[node name="E" type="Label3D" parent="entranceLettering" unique_id=810456494]
+transform = Transform3D(0.98504335, -0.17230698, 0, 0.17230698, 0.98504335, 0, 0, 0, 1, -3.2048657, 11.889311, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "E"
+font_size = 70
+outline_size = 0
+
+[node name="R" type="Label3D" parent="entranceLettering" unique_id=628887870]
+transform = Transform3D(0.9933737, -0.114929974, 0, 0.114929974, 0.9933737, 0, 0, 0, 1, -2.768805, 11.959993, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "R"
+font_size = 70
+outline_size = 0
+
+[node name="H" type="Label3D" parent="entranceLettering" unique_id=2137230066]
+transform = Transform3D(0.9975638, -0.069761254, 0, 0.069761254, 0.9975638, 0, 0, 0, 1, -2.246525, 11.998352, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "H"
+font_size = 66
+outline_size = 0
+
+[node name="A2" type="Label3D" parent="entranceLettering" unique_id=1249092580]
+transform = Transform3D(0.9970394, -0.07689324, 0, 0.07689324, 0.9970394, 0, 0, 0, 1, -1.7055407, 12.044209, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "A"
+font_size = 70
+outline_size = 0
+
+[node name="L" type="Label3D" parent="entranceLettering" unique_id=1056868069]
+transform = Transform3D(0.99745995, -0.07122998, 0, 0.07122998, 0.99745995, 0, 0, 0, 1, -1.2517226, 12.081674, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "L"
+font_size = 70
+outline_size = 0
+
+[node name="L2" type="Label3D" parent="entranceLettering" unique_id=2077411369]
+transform = Transform3D(0.99988157, -0.015387565, 0, 0.015387565, 0.99988157, 0, 0, 0, 1, -0.8268439, 12.1044655, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "L"
+font_size = 70
+outline_size = 0
+
+[node name="U" type="Label3D" parent="entranceLettering" unique_id=334949155]
+transform = Transform3D(0.9979539, 0.0639384, 0, -0.0639384, 0.9979539, 0, 0, 0, 1, 1.1039824, 12.042554, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "U"
+font_size = 70
+outline_size = 0
+
+[node name="N" type="Label3D" parent="entranceLettering" unique_id=1187235522]
+transform = Transform3D(0.99788004, 0.06507951, 0, -0.06507951, 0.99788004, 0, 0, 0, 1, 1.6159356, 12.002703, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "N"
+font_size = 70
+outline_size = 0
+
+[node name="I" type="Label3D" parent="entranceLettering" unique_id=193159585]
+transform = Transform3D(0.9975589, 0.06982943, 0, -0.06982943, 0.9975589, 0, 0, 0, 1, 1.9883804, 11.977261, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "I"
+font_size = 70
+outline_size = 0
+
+[node name="V" type="Label3D" parent="entranceLettering" unique_id=21031740]
+transform = Transform3D(0.992984, 0.118248925, 0, -0.118248925, 0.992984, 0, 0, 0, 1, 2.364605, 11.932151, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "V"
+font_size = 70
+outline_size = 0
+
+[node name="E2" type="Label3D" parent="entranceLettering" unique_id=2081799831]
+transform = Transform3D(0.9955061, 0.09469734, 0, -0.09469734, 0.9955061, 0, 0, 0, 1, 2.8203142, 11.882354, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "E"
+font_size = 70
+outline_size = 0
+
+[node name="R2" type="Label3D" parent="entranceLettering" unique_id=224652279]
+transform = Transform3D(0.99662143, 0.08213221, 0, -0.08213221, 0.99662143, 0, 0, 0, 1, 3.2495093, 11.819996, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "R"
+font_size = 70
+outline_size = 0
+
+[node name="S2" type="Label3D" parent="entranceLettering" unique_id=54419094]
+transform = Transform3D(0.99816346, 0.060578227, 0, -0.060578227, 0.99816346, 0, 0, 0, 1, 3.7348313, 11.769717, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "S"
+font_size = 70
+outline_size = 0
+
+[node name="I2" type="Label3D" parent="entranceLettering" unique_id=1715989529]
+transform = Transform3D(0.98317856, 0.18264689, 0, -0.18264689, 0.98317856, 0, 0, 0, 1, 4.1027956, 11.725349, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "I"
+font_size = 70
+outline_size = 0
+
+[node name="T2" type="Label3D" parent="entranceLettering" unique_id=1851840431]
+transform = Transform3D(0.98023987, 0.19781256, 0, -0.19781256, 0.98023987, 0, 0, 0, 1, 4.450551, 11.639082, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "T"
+font_size = 70
+outline_size = 0
+
+[node name="Label3D19" type="Label3D" parent="entranceLettering" unique_id=1875069599]
+transform = Transform3D(0.96101743, 0.27648792, 0, -0.27648792, 0.96101743, 0, 0, 0, 1, 4.9699025, 11.547901, 113.037346)
+pixel_size = 0.009
+modulate = Color(0.77254903, 0.627451, 0.29411766, 1)
+text = "Y"
+font_size = 70
+outline_size = 0
+
+[node name="GroundCollision" type="StaticBody3D" parent="." unique_id=2103438065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 28)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundCollision" unique_id=451138623]
+shape = SubResource("BoxShape3D_yeiif")
+
+[node name="player" type="CharacterBody3D" parent="." unique_id=883743110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 95)
+script = ExtResource("4_nof5c")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="player" unique_id=61623043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_yeiif")
+
+[node name="PlayerBody" type="MeshInstance3D" parent="player" unique_id=1292254993]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_yeiif")
+
+[node name="CameraPivot" type="Node3D" parent="player" unique_id=2139818313]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, 1.5, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="player/CameraPivot" unique_id=89393306]
+spring_length = 5.0
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="player/CameraPivot/SpringArm3D" unique_id=503882017]
+current = true
+near = 0.1
+far = 1500.0
+
+[node name="CharacterVisual" type="Node3D" parent="player" unique_id=1735628388]
+
+[node name="CampusCollisions" type="Node3D" parent="." unique_id=201429453 node_paths=PackedStringArray("campus_model")]
+script = ExtResource("5_64puj")
+campus_model = NodePath("../CampusModel")
+
+[node name="CampusBoundary" type="StaticBody3D" parent="CampusCollisions" unique_id=688761300]
+
+[node name="LeftWall" type="CollisionShape3D" parent="CampusCollisions/CampusBoundary" unique_id=1156258731]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -168, 5, 27.5)
+shape = SubResource("BoxShape3D_vnn0b")
+
+[node name="RightWall" type="CollisionShape3D" parent="CampusCollisions/CampusBoundary" unique_id=754426448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, 5, 27.5)
+shape = SubResource("BoxShape3D_om7lw")
+
+[node name="RearWall" type="CollisionShape3D" parent="CampusCollisions/CampusBoundary" unique_id=513981715]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 120)
+shape = SubResource("BoxShape3D_2cfhm")
+
+[node name="FronWall" type="CollisionShape3D" parent="CampusCollisions/CampusBoundary" unique_id=644755506]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -65)
+shape = SubResource("BoxShape3D_feee3")
+
+[node name="PuzzleLibraryEntrance" type="Area3D" parent="." unique_id=1474481855]
+transform = Transform3D(0.6946584, 0, -0.7193398, 0, 1, 0, 0.7193398, 0, 0.6946584, 130, 2.5, 44)
+script = ExtResource("6_08a23")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PuzzleLibraryEntrance" unique_id=810201907]
+shape = SubResource("BoxShape3D_68n85")
