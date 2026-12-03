@@ -417,6 +417,27 @@
           inspectUnit(`box-${box}`, "box", indexes);
         }
 
+        // Celebrate all nine matching digits.
+        for (let digit = 1; digit <= 9; digit++) {
+          const indexes = [];
+
+          values.forEach((value, index) => {
+            if (
+              value === digit &&
+              (!isTimed() || value === Number(state.solution[index]))
+            ) {
+              indexes.push(index);
+            }
+          });
+
+          if (indexes.length === 9) {
+            units.set(`digit-${digit}`, {
+              type: "digit",
+              indexes,
+            });
+          }
+        }
+
         return units;
       }
 

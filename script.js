@@ -5553,7 +5553,7 @@
       showLibrary();
       openGameDetail("sudoku");
     },
-    goRecords: () => showHub("records"),
+    goRecords: () => showLibrary(),
     complete: ({
       id,
       difficulty,
