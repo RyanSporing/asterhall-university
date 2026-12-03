@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://dymj0ov7r8cri" path="res://player.gd" id="4_nof5c"]
 [ext_resource type="Script" uid="uid://bbxsmkf287wm" path="res://campus_collisions.gd" id="5_64puj"]
 [ext_resource type="Script" uid="uid://cdrli5gu5fbxn" path="res://puzzle_library_entrance.gd" id="6_08a23"]
+[ext_resource type="Script" uid="uid://wrwxihgb2oo2" path="res://campus_controls.gd" id="7_01whn"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_om7lw"]
 sky_top_color = Color(0.38039216, 0.6, 0.8117647, 1)
@@ -286,3 +287,6 @@ script = ExtResource("6_08a23")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PuzzleLibraryEntrance" unique_id=810201907]
 shape = SubResource("BoxShape3D_68n85")
+
+[node name="CampusControls" type="CanvasLayer" parent="." unique_id=1687511472]
+script = ExtResource("7_01whn")

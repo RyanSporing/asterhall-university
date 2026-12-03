@@ -42,10 +42,12 @@ func ensure_collection() -> bool:
 	) as Node3D
 
 	if collection != null and collection.get_child_count() == 42:
-		return true
+		if int(collection.get_meta("tile_version", 0)) == 2:
+			return true
 
-	return _build_collection(false)
+	print("ASTERHALL: Rebuilding updated thin Mahjong tiles.")
 
+	return _build_collection(true)
 
 # ============================================================
 # GENERATE THE COMPLETE COLLECTION
@@ -122,6 +124,7 @@ func _build_collection(force: bool = false) -> bool:
 
 	var collection: Node3D = Node3D.new()
 	collection.name = COLLECTION_NAME
+	collection.set_meta("tile_version", 2)
 	add_child(collection)
 
 	if root != null:
@@ -314,9 +317,10 @@ func _face_texture(
 	# in Godot's editor.
 	if Engine.is_editor_hint():
 		var saved: Error = ResourceSaver.save(
-			texture,
-			generated_path
-		)
+	texture,
+	generated_path,
+	ResourceSaver.FLAG_COMPRESS
+)
 
 		if saved == OK:
 			var external: Texture2D = load(
@@ -450,68 +454,60 @@ func _new_tile(
 	tile.collision_layer = 1
 	tile.collision_mask = 0
 
-	# Slimmer midnight-blue body.
+	# Thin midnight-blue body.
 	_add_slab(
 		tile, "NavyBody",
 		0.80, 1.08,
-		-0.04, 0.305,
+		-0.025, 0.105,
 		0.075, _navy
 	)
 
-	# Preserve approved antique-gold rim.
+	# Antique-gold upper rim.
 	_add_slab(
 		tile, "GoldUpperRim",
 		0.805, 1.085,
-		0.305, 0.335,
+		0.105, 0.130,
 		0.072, _gold
 	)
 
-	# Preserve smooth ivory inset.
+	# Ivory inset.
 	_add_slab(
 		tile, "IvoryInset",
 		0.745, 1.025,
-		0.333, 0.348,
+		0.128, 0.143,
 		0.063, _ivory
 	)
 
-	# Approved face artwork — unchanged.
-	var art: MeshInstance3D = MeshInstance3D.new()
+	# Preserve approved face artwork.
+	var art := MeshInstance3D.new()
 	art.name = "FaceArtwork"
 
-	var quad: QuadMesh = QuadMesh.new()
+	var quad := QuadMesh.new()
 	quad.size = Vector2(0.70, 0.97)
 
 	art.mesh = quad
 	art.rotation_degrees.x = -90.0
-	art.position.y = 0.352
+	art.position.y = 0.147
 
-	var ink: StandardMaterial3D = (
-		StandardMaterial3D.new()
-	)
+	var ink := StandardMaterial3D.new()
 
 	ink.albedo_color = Color.WHITE
 	ink.albedo_texture = face_texture
-	ink.transparency = (
-		BaseMaterial3D.TRANSPARENCY_ALPHA
-	)
+	ink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ink.cull_mode = BaseMaterial3D.CULL_DISABLED
-	ink.shading_mode = (
-		BaseMaterial3D.SHADING_MODE_UNSHADED
-	)
-	ink.texture_filter = (
-		BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	)
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 	art.material_override = ink
 	tile.add_child(art)
 
-	# Preserve gold corner details.
+	# Gold corner details.
 	for xx in [-0.334, 0.334]:
 		for zz in [-0.476, 0.476]:
-			var pin: MeshInstance3D = MeshInstance3D.new()
+			var pin := MeshInstance3D.new()
 			pin.name = "GoldCornerPin"
 
-			var sphere: SphereMesh = SphereMesh.new()
+			var sphere := SphereMesh.new()
 			sphere.radius = 0.014
 			sphere.height = 0.028
 
@@ -520,60 +516,58 @@ func _new_tile(
 
 			pin.position = Vector3(
 				float(xx),
-				0.350,
+				0.145,
 				float(zz)
 			)
 
 			tile.add_child(pin)
 
-	# Decorative back medallion moved upward
-	# to follow the slimmer tile body.
-	var medallion: MeshInstance3D = MeshInstance3D.new()
+	# Decorative back medallion.
+	var medallion := MeshInstance3D.new()
 	medallion.name = "BackGoldMedallion"
 
-	var disk: CylinderMesh = CylinderMesh.new()
+	var disk := CylinderMesh.new()
 	disk.top_radius = 0.21
 	disk.bottom_radius = 0.21
 	disk.height = 0.018
 
 	medallion.mesh = disk
 	medallion.material_override = _gold
-	medallion.position.y = -0.050
+	medallion.position.y = -0.034
 	tile.add_child(medallion)
 
-	var center: MeshInstance3D = MeshInstance3D.new()
+	# Navy center of the back medallion.
+	var center := MeshInstance3D.new()
 	center.name = "BackNavyInset"
 
-	var small_disk: CylinderMesh = CylinderMesh.new()
+	var small_disk := CylinderMesh.new()
 	small_disk.top_radius = 0.175
 	small_disk.bottom_radius = 0.175
 	small_disk.height = 0.018
 
 	center.mesh = small_disk
 	center.material_override = _underside
-	center.position.y = -0.065
+	center.position.y = -0.049
 	tile.add_child(center)
 
-	# Slimmer collision box, correctly centered.
-	var collision: CollisionShape3D = (
-		CollisionShape3D.new()
-	)
-
+	# Collision matches the thinner tile.
+	var collision := CollisionShape3D.new()
 	collision.name = "TileCollision"
 
-	var box_shape: BoxShape3D = BoxShape3D.new()
+	var box_shape := BoxShape3D.new()
+
 	box_shape.size = Vector3(
 		0.80,
-		0.42,
+		0.22,
 		1.08
 	)
 
 	collision.shape = box_shape
-	collision.position.y = 0.14
+	collision.position.y = 0.05
+
 	tile.add_child(collision)
 
 	return tile
-
 # ============================================================
 # ROUNDED 3D TILE GEOMETRY
 # ============================================================

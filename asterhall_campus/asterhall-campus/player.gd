@@ -19,11 +19,13 @@ func _ready() -> void:
 	floor_constant_speed = true
 	_apply_camera_settings()
 
-	# Return from the Puzzle Library.
+		# Return from the Puzzle Library.
 	if OS.has_feature("web"):
-		var returning_from_library: bool = JavaScriptBridge.eval(
-			"new URLSearchParams(window.location.search).get('spawn') === 'library'"
-		) == true
+		var returning_from_library: bool = bool(
+			JavaScriptBridge.eval(
+				"new URLSearchParams(window.location.search).get('spawn') === 'library' ? 1 : 0"
+			)
+		)
 
 		if returning_from_library:
 			global_position = Vector3(124.5, 2.0, 49.0)

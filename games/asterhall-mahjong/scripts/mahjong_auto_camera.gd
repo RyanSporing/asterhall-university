@@ -145,7 +145,7 @@ func _focus_on_remaining_tiles(
 		# Use all corners, not just tile centers.
 		# This keeps the entire face on screen.
 		for sx in [-0.41, 0.41]:
-			for sy in [-0.35, 0.37]:
+			for sy in [-0.065, 0.18]:
 				for sz in [-0.55, 0.55]:
 					var corner: Vector3 = (
 						tile.to_global(

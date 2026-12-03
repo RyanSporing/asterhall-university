@@ -327,7 +327,7 @@
 
     if (!frame.getAttribute("src")) {
       frame.src =
-        "games/campus/campus.html?v=4" +
+        "games/campus/campus.html?v=5" +
         (returnFromLibrary === true ? "&spawn=library" : "");
     }
   }
@@ -3985,6 +3985,17 @@
     console.log("ASTERHALL: Entering Puzzle Library");
 
     showLibrary();
+
+    // Remember the player's first successful library visit.
+    if (activeView === "library") {
+      try {
+        localStorage.setItem("asterhall_library_visited", "true");
+
+        console.log("ASTERHALL: Library tutorial completed");
+      } catch (error) {
+        console.warn("ASTERHALL: Could not save library visit.", error);
+      }
+    }
   }
   // ASTERHALL — Student Profile shortcut
   // ==================================================

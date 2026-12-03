@@ -20,7 +20,7 @@ signal game_result_ready(result_data: Dictionary)
 const BOARD_NAME: String = "PlayableMahjongBoard"
 const X_SPACING: float = 0.86
 const Z_SPACING: float = 1.16
-const LAYER_HEIGHT: float = 0.45
+const LAYER_HEIGHT: float = 0.23
 const TILE_WIDTH: float = 0.80
 const TILE_DEPTH: float = 1.08
 
