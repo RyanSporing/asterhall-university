@@ -12066,3 +12066,563 @@ body:has(#questJournalDialog[open]) #campusHUD {
     animation-delay: 0ms;
   }
 }
+/* ==================================================
+   ASTERHALL — CHECKERS MATCH SETTINGS
+   Temporary functional selection interface
+   ================================================== */
+
+#checkersMatchSettings {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0;
+  padding: 20px;
+  border: 1px solid rgba(203, 168, 95, 0.45);
+  border-radius: 14px;
+  background: rgba(13, 20, 38, 0.85);
+}
+
+#checkersMatchSettings .detail-difficulty {
+  display: grid;
+  gap: 7px;
+}
+
+#checkersMatchSettings select {
+  width: 100%;
+}
+
+#checkersHouseRules {
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(203, 168, 95, 0.25);
+}
+
+#checkersHouseRules h3 {
+  margin: 0 0 5px;
+  color: #e5c477;
+  font-size: 1.2rem;
+}
+
+.checkers-rule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 1px solid rgba(203, 168, 95, 0.16);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  color: #eee6d4;
+  cursor: pointer;
+}
+
+.checkers-rule input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #c5a04b;
+  flex-shrink: 0;
+}
+
+.checkers-rule:hover {
+  border-color: #c5a04b;
+  background: rgba(203, 168, 95, 0.08);
+}
+/* ==================================================
+   ASTERHALL — UNIVERSAL PUZZLE SELECTION SCREEN
+   ================================================== */
+
+#puzzleSelectionView {
+  --selection-accent: #36a9ff;
+  --selection-glow: #168dff;
+  --selection-background: #101c38;
+  --selection-gold: #e5bc70;
+
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #080c17;
+  overflow: hidden;
+}
+
+#puzzleSelectionStage {
+  position: relative;
+
+  width: min(100vw, 177.7778vh);
+  aspect-ratio: 16 / 9;
+
+  max-height: 100vh;
+
+  container-type: inline-size;
+
+  background: var(--selection-background);
+  overflow: hidden;
+}
+
+#puzzleSelectionArtwork {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+
+  user-select: none;
+  pointer-events: none;
+}
+
+#puzzleSelectionClose {
+  position: absolute;
+  top: 1.2%;
+  right: 0.8%;
+
+  width: 3.8%;
+  aspect-ratio: 1;
+
+  display: grid;
+  place-items: center;
+
+  padding: 0;
+
+  border: 2px solid var(--selection-gold);
+  border-radius: 50%;
+
+  background: radial-gradient(circle, #263653, #080d1b);
+
+  color: #ffe8b3;
+  font-family: Georgia, serif;
+  font-size: 3cqw;
+  font-weight: bold;
+  line-height: 1;
+
+  z-index: 10;
+}
+
+#puzzleSelectionClose:hover {
+  box-shadow: 0 0 18px var(--selection-glow);
+  color: white;
+}
+
+#puzzleSelectionDifficulties {
+  position: absolute;
+
+  left: 4.5%;
+  bottom: 3%;
+  width: 60%;
+  height: 21%;
+
+  z-index: 5;
+}
+
+#puzzleSelectionPanel {
+  position: absolute;
+
+  top: 9%;
+  right: 1%;
+  width: 33.5%;
+  height: 82%;
+
+  z-index: 5;
+}
+/* ==================================================
+   ASTERHALL — CHECKERS EXPERT ARTWORK CORRECTION
+   ================================================== */
+
+#puzzleSelectionView[data-game="checkers"][data-difficulty="expert"]
+  #puzzleSelectionArtwork {
+  object-fit: contain;
+  object-position: left center;
+}
+/* ==================================================
+   ASTERHALL — CHECKERS EXPERT ARTWORK CORRECTION
+   ================================================== */
+
+#puzzleSelectionView[data-game="checkers"][data-difficulty="expert"]
+  #puzzleSelectionArtwork {
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+  object-position: left center;
+}
+
+#puzzleSelectionView[data-game="checkers"][data-difficulty="expert"]
+  #puzzleSelectionStage {
+  background: linear-gradient(
+    90deg,
+    #302018 0%,
+    #302018 65%,
+    #171c13 80%,
+    #10150d 100%
+  );
+}
+/* ==================================================
+   ASTERHALL — PERMANENT DIFFICULTY BADGES
+   ================================================== */
+
+#puzzleSelectionDifficulties {
+  left: 3.8%;
+  bottom: 2.7%;
+  width: 61.4%;
+  height: 22.5%;
+
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.8cqw;
+
+  padding: 0.5cqw 0.8cqw;
+
+  background: linear-gradient(180deg, #111827, #080d18);
+
+  border-top: 1px solid #b88b45;
+  border-bottom: 1px solid #b88b45;
+}
+
+/* Individual difficulty button */
+
+.selection-difficulty-badge {
+  position: relative;
+
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: none;
+  background: transparent;
+
+  isolation: isolate;
+
+  transition:
+    transform 180ms ease,
+    filter 180ms ease;
+}
+
+/* Gold shield border */
+
+.selection-badge-shield {
+  position: absolute;
+  inset: 3% 2%;
+
+  z-index: -2;
+
+  clip-path: polygon(
+    50% 0%,
+    96% 19%,
+    92% 68%,
+    80% 82%,
+    50% 100%,
+    20% 82%,
+    8% 68%,
+    4% 19%
+  );
+
+  background: linear-gradient(
+    130deg,
+    #fff0b5,
+    #e9bb65 25%,
+    #8c591f 50%,
+    #f6d78a 75%,
+    #b98b40
+  );
+}
+
+/* Dark shield interior */
+
+.selection-badge-shield::after {
+  content: "";
+
+  position: absolute;
+  inset: 3px;
+
+  clip-path: inherit;
+
+  background: linear-gradient(150deg, #263651, #10192e 60%, #080e1c);
+}
+
+/* Checker symbol */
+
+.selection-badge-artwork {
+  position: absolute;
+
+  top: 12%;
+  left: 9%;
+
+  width: 82%;
+  height: 57%;
+
+  overflow: visible;
+
+  pointer-events: none;
+}
+
+/* Dedicated readable nameplate */
+
+.selection-badge-name {
+  position: absolute;
+
+  top: 64%;
+  left: 2%;
+  right: 2%;
+
+  padding: 0.35cqw 0.1cqw;
+
+  background: linear-gradient(90deg, #101827, #080d18, #101827);
+
+  border-top: 1px solid #c5a04b;
+  border-bottom: 1px solid #c5a04b;
+
+  color: #fff0ca;
+
+  font-family: Georgia, serif;
+  font-size: 1.25cqw;
+  font-weight: 700;
+
+  text-align: center;
+  white-space: nowrap;
+
+  text-shadow: 0 2px 3px #000;
+}
+
+/* Decorative compass stars */
+
+.selection-badge-top-star,
+.selection-badge-bottom-star {
+  position: absolute;
+
+  left: 50%;
+  transform: translateX(-50%);
+
+  color: #ffe4a1;
+
+  font-size: 2.4cqw;
+  line-height: 1;
+
+  text-shadow:
+    0 0 4px #d7a54c,
+    0 2px 3px #000;
+
+  pointer-events: none;
+}
+
+.selection-badge-top-star {
+  top: -1%;
+}
+
+.selection-badge-bottom-star {
+  bottom: -1%;
+}
+
+/* Hover */
+
+.selection-difficulty-badge:hover {
+  transform: translateY(-0.35cqw);
+
+  filter: drop-shadow(0 0 6px var(--selection-accent));
+}
+
+/* Selected difficulty */
+
+.selection-difficulty-badge.is-selected {
+  transform: translateY(-0.25cqw);
+
+  filter: drop-shadow(0 0 4px #ffd990)
+    drop-shadow(0 0 8px var(--selection-glow));
+}
+
+.selection-difficulty-badge.is-selected .selection-badge-shield::after {
+  background: radial-gradient(
+    ellipse at center,
+    var(--selection-background),
+    #101827 75%
+  );
+}
+
+.selection-difficulty-badge.is-selected .selection-badge-top-star,
+.selection-difficulty-badge.is-selected .selection-badge-bottom-star {
+  color: #fff4d5;
+
+  text-shadow:
+    0 0 5px white,
+    0 0 10px var(--selection-glow);
+}
+
+.selection-difficulty-badge.is-selected .selection-badge-name {
+  color: #fff4d5;
+  border-color: #ffe5a3;
+}
+/* ==================================================
+   ASTERHALL — DIFFICULTY BADGE VISUAL REFINEMENT
+   ================================================== */
+
+#puzzleSelectionDifficulties {
+  left: 4%;
+  bottom: 3%;
+  width: 61%;
+  height: 23%;
+
+  padding: 0.6cqw 0.8cqw;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--selection-background) 5%,
+    #090d18 50%,
+    var(--selection-background) 95%,
+    transparent
+  );
+
+  border: none;
+}
+
+/* Remove the rectangular button glow */
+
+.selection-difficulty-badge,
+.selection-difficulty-badge:hover,
+.selection-difficulty-badge.is-selected {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  filter: none;
+}
+
+.selection-difficulty-badge:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Richer antique-gold shield */
+
+.selection-badge-shield {
+  inset: 3% 1%;
+
+  background: linear-gradient(
+    135deg,
+    #fff5c5 0%,
+    #f9d578 15%,
+    #a86c22 30%,
+    #ffdfa0 45%,
+    #81501c 65%,
+    #eac474 80%,
+    #fff0b5 100%
+  );
+}
+
+.selection-badge-shield::after {
+  inset: 0.32cqw;
+
+  background: radial-gradient(
+    ellipse at 50% 30%,
+    #33405a,
+    var(--selection-background) 50%,
+    #090e19 90%
+  );
+}
+
+/* Larger checker illustrations */
+
+.selection-badge-artwork {
+  top: 9%;
+  left: 3%;
+
+  width: 94%;
+  height: 62%;
+
+  filter: drop-shadow(0 3px 3px #0009);
+}
+
+/* Integrated difficulty name */
+
+.selection-badge-name {
+  top: 64%;
+  left: 5%;
+  right: 5%;
+
+  padding: 0.4cqw 0;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #080d18 20%,
+    #080d18 80%,
+    transparent
+  );
+
+  border: none;
+
+  color: #ffe7ae;
+
+  font-size: 1.25cqw;
+
+  text-shadow:
+    0 2px 2px #000,
+    0 0 5px #000;
+}
+
+/* Apply glow to the shield itself */
+
+.selection-difficulty-badge.is-selected .selection-badge-shield {
+  background: linear-gradient(
+    135deg,
+    #fff8d4,
+    #ffdb83,
+    var(--selection-accent),
+    #fff0b5,
+    #d7a64e
+  );
+}
+
+.selection-difficulty-badge.is-selected .selection-badge-shield::after {
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    var(--selection-accent),
+    var(--selection-background) 50%,
+    #080d18 85%
+  );
+}
+
+.selection-difficulty-badge.is-selected .selection-badge-artwork {
+  filter: drop-shadow(0 0 3px #ffe5a3)
+    drop-shadow(0 0 8px var(--selection-glow));
+}
+
+.selection-difficulty-badge.is-selected .selection-badge-name {
+  color: #fff4d5;
+
+  text-shadow:
+    0 2px 3px #000,
+    0 0 6px var(--selection-glow);
+}
+
+/* Magical compass ornaments */
+
+.selection-badge-top-star,
+.selection-badge-bottom-star {
+  font-size: 2.6cqw;
+
+  color: #ffe4a1;
+
+  text-shadow:
+    0 0 3px #fff0b5,
+    0 0 6px #c58b36,
+    0 2px 3px #000;
+}
+
+.selection-difficulty-badge.is-selected .selection-badge-top-star,
+.selection-difficulty-badge.is-selected .selection-badge-bottom-star {
+  text-shadow:
+    0 0 5px #fff,
+    0 0 10px var(--selection-accent),
+    0 0 18px var(--selection-glow);
+}

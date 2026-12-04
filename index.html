@@ -239,6 +239,31 @@
       </header>
 
       <main>
+        <!-- ==================================================
+     ASTERHALL — PUZZLE SELECTION SCREEN
+     ================================================== -->
+
+        <section id="puzzleSelectionView" hidden>
+          <div id="puzzleSelectionStage">
+            <!-- Difficulty artwork -->
+            <img id="puzzleSelectionArtwork" alt="" draggable="false" />
+
+            <!-- Return to Library -->
+            <button
+              id="puzzleSelectionClose"
+              type="button"
+              aria-label="Return to Puzzle Library"
+            >
+              ×
+            </button>
+
+            <!-- Interactive difficulty badges -->
+            <div id="puzzleSelectionDifficulties"></div>
+
+            <!-- Interactive match settings -->
+            <aside id="puzzleSelectionPanel"></aside>
+          </div>
+        </section>
         <section
           id="welcomeView"
           class="welcome-view"
@@ -709,6 +734,74 @@
                     </option>
                   </select>
                 </label>
+                <!-- ASTERHALL — CHECKERS MATCH SETTINGS -->
+                <div id="checkersMatchSettings" hidden>
+                  <label class="detail-difficulty">
+                    Match Type
+                    <select id="checkersMatchMode">
+                      <option value="tournament">Tournament</option>
+                      <option value="casual">Asterhall Casual</option>
+                    </select>
+                  </label>
+
+                  <label class="detail-difficulty">
+                    Difficulty
+                    <select id="checkersDifficulty">
+                      <option>Beginner</option>
+                      <option>Amateur</option>
+                      <option>Intermediate</option>
+                      <option>Advanced</option>
+                      <option>Expert</option>
+                      <option>Master</option>
+                    </select>
+                  </label>
+
+                  <label class="checkers-rule">
+                    <input type="checkbox" id="checkersMoveAssist" checked />
+                    <span>Move Assist</span>
+                  </label>
+
+                  <div id="checkersHouseRules" hidden>
+                    <h3>House Rules</h3>
+
+                    <label class="checkers-rule">
+                      <input
+                        type="checkbox"
+                        id="checkersForcedCaptures"
+                        checked
+                      />
+                      <span>Forced Captures</span>
+                    </label>
+
+                    <label class="checkers-rule">
+                      <input
+                        type="checkbox"
+                        id="checkersMultipleJumps"
+                        checked
+                      />
+                      <span>Forced Multiple Jumps</span>
+                    </label>
+
+                    <label class="checkers-rule">
+                      <input
+                        type="checkbox"
+                        id="checkersBackwardCaptures"
+                        checked
+                      />
+                      <span>Backward Captures</span>
+                    </label>
+
+                    <label class="checkers-rule">
+                      <input type="checkbox" id="checkersFlyingKings" />
+                      <span>Flying Kings</span>
+                    </label>
+
+                    <label class="checkers-rule">
+                      <input type="checkbox" id="checkersContinuousCrowning" />
+                      <span>Continuous Crowning</span>
+                    </label>
+                  </div>
+                </div>
                 <div class="detail-actions">
                   <button
                     type="button"

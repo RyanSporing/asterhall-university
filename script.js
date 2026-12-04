@@ -25,6 +25,61 @@
     "Expert",
     "Master",
   ];
+  // ==================================================
+  // ASTERHALL — PUZZLE SELECTION ARTWORK
+  // ==================================================
+
+  const PUZZLE_SELECTION_FILES = [
+    "01_Beginner.png",
+    "02_Amateur.png",
+    "03_Intermediate.png",
+    "04_Advanced.png",
+    "05_Expert.png",
+    "06_Master.png",
+  ];
+
+  const PUZZLE_SELECTION_THEMES = [
+    {
+      instructor: "Noodlewild",
+      accent: "#36A9FF",
+      glow: "#168DFF",
+      background: "#101C38",
+    },
+    {
+      instructor: "Noodlewild",
+      accent: "#36A9FF",
+      glow: "#168DFF",
+      background: "#101C38",
+    },
+    {
+      instructor: "Noodlewild",
+      accent: "#36A9FF",
+      glow: "#168DFF",
+      background: "#101C38",
+    },
+    {
+      instructor: "Bramblepop",
+      accent: "#B6E85C",
+      glow: "#86C92C",
+      background: "#142719",
+    },
+    {
+      instructor: "Bramblepop",
+      accent: "#FFB34D",
+      glow: "#FF8C24",
+      background: "#302018",
+    },
+    {
+      instructor: "Wyrn — The Warden",
+      accent: "#C17AFF",
+      glow: "#9E40FF",
+      background: "#241536",
+    },
+  ];
+
+  function getPuzzleSelectionArtwork(gameId, difficultyIndex) {
+    return `assets/puzzle-selection/${gameId}/${PUZZLE_SELECTION_FILES[difficultyIndex]}`;
+  }
   const MASTERY_RANKS = [
     "Novice",
     "Apprentice",
@@ -91,8 +146,13 @@
   let activeTab = "overview";
   let activeView = "welcome";
   let selectedGame = null;
+  // ASTERHALL — PUZZLE SELECTION STATE
+
+  let puzzleSelectionGame = null;
+  let puzzleSelectionDifficulty = 0;
   let toastTimer = null;
   let checkersSessionId = null;
+  let pendingCheckersSettings = null;
   let mahjongSessionId = null;
   let pendingNonogramsResult = null;
   const $ = (id) => document.getElementById(id);
@@ -251,6 +311,9 @@
     }
     if (activeView === "sudoku" && view !== "sudoku") sudoku.leave();
     if (activeView === "checkers" && view !== "checkers") {
+      pendingCheckersSettings = null;
+      checkersSessionId = null;
+
       $("checkersFrame").removeAttribute("src");
     }
     if (activeView === "mahjong" && view !== "mahjong") {
@@ -489,7 +552,259 @@
     renderAll();
     setActiveView("hub");
   }
+  // ==================================================
+  // ASTERHALL — UNIVERSAL PUZZLE SELECTION CONTROLLER
+  // ==================================================
+  // ==================================================
+  // ASTERHALL — CHECKERS DIFFICULTY BADGE ARTWORK
+  // ==================================================
 
+  function createCheckerBadgeArtwork(index) {
+    const gold = `badgeGold${index}`;
+
+    function checker(x, y, color, crown = false) {
+      return `
+      <g transform="translate(${x} ${y})">
+
+        <path
+          d="M-24 0 V8 A24 13 0 0 0 24 8 V0 Z"
+          fill="#99702f"
+          stroke="#eac575"
+          stroke-width="1.5"
+        />
+
+        <ellipse
+          cy="0"
+          rx="24"
+          ry="13"
+          fill="${color}"
+          stroke="url(#${gold})"
+          stroke-width="2"
+        />
+
+        <ellipse
+          rx="19"
+          ry="10"
+          fill="none"
+          stroke="#c5a04b"
+          stroke-width="1"
+        />
+
+        ${
+          crown
+            ? `
+              <path
+                d="M-14 3 L-17 -7 L-8 -2 L0 -9
+                   L8 -2 L17 -7 L14 3 Z"
+                fill="url(#${gold})"
+              />
+
+              <path
+                d="M-14 6 Q0 9 14 6"
+                fill="none"
+                stroke="#f8d991"
+                stroke-width="2"
+              />
+            `
+            : `
+              <path
+                d="M0 -9 L4 -3 L14 0 L4 3
+                   L0 9 L-4 3 L-14 0 L-4 -3 Z"
+                fill="url(#${gold})"
+              />
+            `
+        }
+
+      </g>
+    `;
+    }
+
+    let artwork = "";
+
+    switch (index) {
+      case 0:
+        artwork = checker(60, 59, "#263d60");
+        break;
+
+      case 1:
+        artwork = checker(73, 45, "#e8dfc9") + checker(47, 67, "#263d60");
+        break;
+
+      case 2:
+        artwork =
+          checker(60, 36, "#263d60") +
+          checker(38, 65, "#e8dfc9") +
+          checker(82, 65, "#263d60");
+        break;
+
+      case 3:
+        artwork =
+          checker(60, 75, "#263d60") +
+          checker(60, 35, "#263d60") +
+          `
+          <path
+            d="M27 43 V64 M21 58 L27 64 L33 58
+               M93 43 V64 M87 58 L93 64 L99 58"
+            fill="none"
+            stroke="#f5d58b"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        `;
+        break;
+
+      case 4:
+        artwork = checker(60, 70, "#263d60") + checker(60, 54, "#263d60");
+        break;
+
+      case 5:
+        artwork = checker(60, 70, "#463267") + checker(60, 54, "#463267", true);
+        break;
+    }
+
+    return `
+    <svg
+      viewBox="0 0 120 110"
+      aria-hidden="true"
+      class="selection-badge-artwork"
+    >
+      <defs>
+        <linearGradient id="${gold}" x2="0.6" y2="1">
+          <stop offset="0%" stop-color="#fff0b5"/>
+          <stop offset="40%" stop-color="#e9bb65"/>
+          <stop offset="75%" stop-color="#986125"/>
+          <stop offset="100%" stop-color="#f6d78a"/>
+        </linearGradient>
+      </defs>
+
+      ${artwork}
+
+    </svg>
+  `;
+  }
+
+  // ==================================================
+  // ASTERHALL — INTERACTIVE DIFFICULTY BADGES
+  // ==================================================
+
+  function buildPuzzleSelectionDifficulties() {
+    const container = $("puzzleSelectionDifficulties");
+
+    container.innerHTML = CHECKERS_DIFFICULTIES.map(
+      (difficulty, index) => `
+      <button
+        type="button"
+        class="selection-difficulty-badge"
+        data-difficulty-index="${index}"
+        aria-label="${difficulty} difficulty"
+        aria-pressed="false"
+      >
+        <span class="selection-badge-shield"></span>
+
+        <span class="selection-badge-top-star">✦</span>
+
+        ${createCheckerBadgeArtwork(index)}
+
+        <span class="selection-badge-name">
+          ${difficulty}
+        </span>
+
+        <span class="selection-badge-bottom-star">✦</span>
+      </button>
+    `,
+    ).join("");
+
+    container
+      .querySelectorAll(".selection-difficulty-badge")
+      .forEach((button) => {
+        button.addEventListener("click", () => {
+          setPuzzleSelectionDifficulty(Number(button.dataset.difficultyIndex));
+        });
+      });
+  }
+  function openPuzzleSelection(gameId) {
+    if (!profile || !Object.hasOwn(GAMES, gameId)) return;
+
+    puzzleSelectionGame = gameId;
+    puzzleSelectionDifficulty = 0;
+    selectedGame = gameId;
+
+    $("puzzleSelectionView").hidden = false;
+
+    buildPuzzleSelectionDifficulties();
+
+    updatePuzzleSelection();
+  }
+
+  function closePuzzleSelection() {
+    $("puzzleSelectionView").hidden = true;
+
+    puzzleSelectionGame = null;
+
+    showLibrary();
+  }
+
+  function setPuzzleSelectionDifficulty(index) {
+    puzzleSelectionDifficulty = (index + 6) % 6;
+
+    updatePuzzleSelection();
+  }
+
+  function updatePuzzleSelection() {
+    if (!puzzleSelectionGame) return;
+
+    const difficultyIndex = puzzleSelectionDifficulty;
+
+    const theme = PUZZLE_SELECTION_THEMES[difficultyIndex];
+
+    const view = $("puzzleSelectionView");
+
+    const artwork = $("puzzleSelectionArtwork");
+
+    // Update the difficulty artwork.
+    const artworkPath = getPuzzleSelectionArtwork(
+      puzzleSelectionGame,
+      difficultyIndex,
+    );
+
+    artwork.src = artworkPath;
+
+    artwork.alt =
+      `${GAMES[puzzleSelectionGame].label} — ` +
+      CHECKERS_DIFFICULTIES[difficultyIndex];
+
+    // Update the instructor's visual theme.
+    view.style.setProperty("--selection-accent", theme.accent);
+
+    view.style.setProperty("--selection-glow", theme.glow);
+
+    view.style.setProperty("--selection-background", theme.background);
+
+    view.dataset.difficulty =
+      CHECKERS_DIFFICULTIES[difficultyIndex].toLowerCase();
+
+    view.dataset.game = puzzleSelectionGame;
+    // Update the selected difficulty badge.
+
+    $("puzzleSelectionDifficulties")
+      .querySelectorAll(".selection-difficulty-badge")
+      .forEach((button) => {
+        const index = Number(button.dataset.difficultyIndex);
+
+        const isSelected = index === puzzleSelectionDifficulty;
+
+        button.classList.toggle("is-selected", isSelected);
+
+        button.setAttribute("aria-pressed", String(isSelected));
+      });
+    console.log(
+      "ASTERHALL SELECTION:",
+      puzzleSelectionGame,
+      CHECKERS_DIFFICULTIES[difficultyIndex],
+      theme.instructor,
+    );
+  }
   function openGameDetail(gameId) {
     if (!profile || !Object.hasOwn(GAMES, gameId) || activeView !== "library")
       return;
@@ -511,6 +826,12 @@
     const checkersPlayable = gameId === "checkers";
     const mahjongPlayable = gameId === "mahjong";
     const nonogramsPlayable = gameId === "nonograms";
+    $("checkersMatchSettings").hidden = !checkersPlayable;
+
+    if (checkersPlayable) {
+      $("checkersHouseRules").hidden =
+        $("checkersMatchMode").value !== "casual";
+    }
 
     // Godot games choose difficulty inside the game.
     $("libraryDifficulty").closest("label").hidden =
@@ -548,7 +869,7 @@
         "Play Asterhall Checkers against six CPU difficulties, including Master.";
 
       $("detailGameplayNote").textContent =
-        "Choose Tournament or Asterhall Casual rules and your CPU difficulty inside the game.";
+        "Choose your match type, difficulty and preferred settings before starting.";
     } else if (mahjongPlayable) {
       $("detailGameStatus").textContent = "Playable now · Asterhall 3D Mahjong";
 
@@ -579,15 +900,86 @@
     });
   }
 
+  // ==================================================
+  // ASTERHALL — CHECKERS MATCH LAUNCH
+  // ==================================================
+
   function startCheckers() {
     if (!profile || selectedGame !== "checkers") return;
+    if (activeView !== "library") return;
 
-    // Create a unique session for this launch.
+    // Store the selected settings before loading Godot.
+    pendingCheckersSettings = {
+      mode: $("checkersMatchMode").value,
+      difficulty: $("checkersDifficulty").value,
+      moveAssist: $("checkersMoveAssist").checked,
+
+      houseRules: {
+        forcedCaptures: $("checkersForcedCaptures").checked,
+        multipleJumps: $("checkersMultipleJumps").checked,
+        backwardCaptures: $("checkersBackwardCaptures").checked,
+        flyingKings: $("checkersFlyingKings").checked,
+        continuousCrowning: $("checkersContinuousCrowning").checked,
+      },
+    };
+
     checkersSessionId = uniqueId();
 
-    $("checkersFrame").src = "games/checkers/Asterhall_Checkers_Web.html";
+    console.log("ASTERHALL: Preparing Checkers match", pendingCheckersSettings);
 
     setActiveView("checkers");
+
+    $("checkersFrame").src = "games/checkers/Asterhall_Checkers_Web.html";
+  }
+
+  // ==================================================
+  // ASTERHALL — CHECKERS GODOT CONNECTION
+  // ==================================================
+
+  function receiveCheckersConnection(event) {
+    const frame = $("checkersFrame");
+
+    if (
+      !profile ||
+      activeView !== "checkers" ||
+      !checkersSessionId ||
+      !pendingCheckersSettings ||
+      event.origin !== window.location.origin ||
+      event.source !== frame.contentWindow
+    ) {
+      return;
+    }
+
+    const data = event.data;
+
+    if (!data || typeof data !== "object") return;
+
+    if (data.type === "asterhall-checkers-ready") {
+      console.log("ASTERHALL: Godot Checkers is ready.");
+
+      frame.contentWindow.postMessage(
+        {
+          type: "asterhall-checkers-start",
+          settings: pendingCheckersSettings,
+        },
+        window.location.origin,
+      );
+
+      console.log(
+        "ASTERHALL: Checkers settings sent.",
+        pendingCheckersSettings,
+      );
+
+      return;
+    }
+
+    if (data.type === "asterhall-checkers-started") {
+      console.log("ASTERHALL: Checkers match started successfully.");
+
+      pendingCheckersSettings = null;
+
+      frame.focus();
+    }
   }
 
   function startMahjong() {
@@ -5336,7 +5728,47 @@
     toggleStudentProfile();
   }
   function setup() {
+    // ASTERHALL — PUZZLE SELECTION NAVIGATION
+
+    $("puzzleSelectionClose").addEventListener("click", closePuzzleSelection);
+    // Difficulty keyboard navigation.
+
+    window.addEventListener("keydown", (event) => {
+      if ($("puzzleSelectionView").hidden) return;
+
+      if (
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLSelectElement ||
+        event.target instanceof HTMLTextAreaElement
+      ) {
+        return;
+      }
+
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+
+        setPuzzleSelectionDifficulty(puzzleSelectionDifficulty + 1);
+      }
+
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+
+        setPuzzleSelectionDifficulty(puzzleSelectionDifficulty - 1);
+      }
+
+      if (event.key === "Escape") {
+        event.preventDefault();
+
+        closePuzzleSelection();
+      }
+    });
     window.addEventListener("message", receiveCheckersResult);
+    window.addEventListener("message", receiveCheckersConnection);
+
+    $("checkersMatchMode").addEventListener("change", () => {
+      $("checkersHouseRules").hidden =
+        $("checkersMatchMode").value !== "casual";
+    });
     window.addEventListener("message", receiveMahjongResult);
     window.addEventListener("message", receiveNonogramsResult);
     window.addEventListener("message", receiveNonogramsContinue);
