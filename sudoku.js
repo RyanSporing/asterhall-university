@@ -40,7 +40,7 @@
         "278196453354278691196354872561743289743982165982561347629415738415837926837629514",
       givens: 29,
     },
-    Impossible: {
+    Master: {
       puzzle:
         "002000070907050301000008405000000037010800500600001080409006000000080294001000000",
       solution:
@@ -49,6 +49,14 @@
     },
   };
   const DIFFICULTIES = Object.keys(PUZZLES);
+
+  function normalizeDifficulty(difficulty) {
+    return difficulty === "Impossible" ? "Master" : difficulty;
+  }
+
+  function displayDifficulty(difficulty) {
+    return difficulty === "Impossible" ? "Master" : difficulty;
+  }
   // Confirmed time penalties for incorrect placements, in seconds.
   const MISTAKE_PENALTY_SECONDS = Object.freeze({
     Beginner: 3,
@@ -56,7 +64,7 @@
     Intermediate: 5,
     Advanced: 7,
     Expert: 9,
-    Impossible: 12,
+    Master: 12,
   });
   const $ = (id) => document.getElementById(id);
   const digits = (s) => [...s].map(Number);
@@ -284,7 +292,7 @@
         $("sudokuBoard").classList.toggle("paused", paused);
         $("sudokuFilledCount").textContent =
           `${state.values.filter(Boolean).length} / 81 filled`;
-        $("sudokuDifficulty").textContent = state.difficulty;
+        $("sudokuDifficulty").textContent = displayDifficulty(state.difficulty);
         $("sudokuModeBadge").textContent = isTimed()
           ? "⏱ Timed Mode"
           : "✎ Classic Mode";
@@ -300,11 +308,9 @@
           : isTimed()
             ? "Pause Timer"
             : "Pause Puzzle";
-        $("sudokuPadHint").textContent = isTimed()
-          ? "A number fades once all nine are correct."
-          : "Numbers fade once nine are entered. In Classic Mode, this does not mean they are correct.";
+        $("sudokuPadHint").hidden = true;
         $("sudokuModeHelp").textContent = isTimed()
-          ? "Timed Mode checks entries automatically. Wrong answers are rejected and add time: Beginner +3s, Amateur +4s, Intermediate +5s, Advanced +7s, Expert +9s, Impossible +12s. No Check button needed."
+          ? "Timed Mode checks entries automatically. Wrong answers are rejected and add time: Beginner +3s, Amateur +4s, Intermediate +5s, Advanced +7s, Expert +9s, Master +12s. No Check button needed."
           : "Classic Mode has no clock or automatic error checking. Enter answers as you would in a Sudoku book, then press Check Answers once all 81 squares are filled. It shows how many entries are wrong and highlights them for correction. Pencil notes are never graded.";
         $("sudokuPuzzleId").textContent =
           `${state.puzzle.replace(/0/g, "").length} starting clues · unique solution`;
@@ -674,7 +680,6 @@
             );
         } else return;
         save();
-        save();
         renderBoard(true);
 
         if (isTimed()) {
@@ -762,8 +767,8 @@
           firstCheckMistakes: isTimed() ? null : state.firstCheckMistakes,
         });
         $("sudokuWinSummary").textContent = isTimed()
-          ? `${state.difficulty} Sudoku completed in ${formatTime(state.elapsedMs)}${state.penaltySeconds ? ` (including +${state.penaltySeconds}s in mistake penalties)` : ""}. Your solution was verified.`
-          : `${state.difficulty} Sudoku completed in Classic Mode, without a timer. First check: ${state.firstCheckMistakes ?? 0} incorrect ${state.firstCheckMistakes === 1 ? "square" : "squares"}. All answers are now correct.`;
+          ? `${displayDifficulty(state.difficulty)} Sudoku completed in ${formatTime(state.elapsedMs)}${state.penaltySeconds ? ` (including +${state.penaltySeconds}s in mistake penalties)` : ""}. Your solution was verified.`
+          : `${displayDifficulty(state.difficulty)} Sudoku completed in Classic Mode, without a timer. First check: ${state.firstCheckMistakes ?? 0} incorrect ${state.firstCheckMistakes === 1 ? "square" : "squares"}. All answers are now correct.`;
         const awardedXp = Number(reward?.grantedXp || 0);
         const meritAward = Number(reward?.meritAward || 0);
         $("sudokuWinReward").textContent = reward?.duplicate
@@ -829,6 +834,7 @@
         return true;
       }
       function enter(difficulty, mode = "timed") {
+        difficulty = normalizeDifficulty(difficulty);
         if (!["timed", "classic"].includes(mode)) return false;
         const old = api.loadDraft();
         const hasSaved = validDraft(old);
@@ -868,7 +874,7 @@
         if (
           hasSaved &&
           !window.confirm(
-            `Replace your unfinished ${old.difficulty} ${old.mode === "classic" ? "Classic" : "Timed"} Sudoku with a new ${difficulty} ${mode === "classic" ? "Classic" : "Timed"} puzzle?`,
+            `Replace your unfinished ${displayDifficulty(old.difficulty)} ${old.mode === "classic" ? "Classic" : "Timed"} Sudoku with a new ${displayDifficulty(difficulty)} ${mode === "classic" ? "Classic" : "Timed"} puzzle?`,
           )
         )
           return false;
@@ -1014,7 +1020,7 @@
       };
     },
     validateTemplate: function (difficulty) {
-      return !!PUZZLES[difficulty];
+      return !!PUZZLES[normalizeDifficulty(difficulty)];
     },
   };
 })();

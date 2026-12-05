@@ -15,7 +15,7 @@
     "Intermediate",
     "Advanced",
     "Expert",
-    "Impossible",
+    "Master",
   ];
   const CHECKERS_DIFFICULTIES = [
     "Beginner",
@@ -81,6 +81,7 @@
     return `assets/puzzle-selection/${gameId}/${PUZZLE_SELECTION_FILES[difficultyIndex]}`;
   }
   const MASTERY_RANKS = [
+    "Beginner",
     "Novice",
     "Apprentice",
     "Adept",
@@ -88,18 +89,43 @@
     "Virtuoso",
     "Grandmaster",
   ];
-  // Beginner 3 XP is a proposal from the design notes. Other values below are demonstration-only.
-  const XP_BY_DIFFICULTY = {
+
+  const MASTERY_REQUIREMENTS = [0, 5, 10, 20, 30, 40, 50];
+  // ASTERHALL — Official University XP Rewards
+  const XP_BY_DIFFICULTY = Object.freeze({
     Beginner: 3,
     Amateur: 5,
-    Intermediate: 7,
-    Advanced: 10,
-    Expert: 14,
-    Impossible: 18,
-    Master: 18,
-  };
-  // Cumulative XP required to reach Levels 1–10. These are TEST values; ~2h guest target is untested.
-  const LEVEL_STARTS = [0, 18, 42, 72, 108, 150, 198, 252, 312, 378];
+    Intermediate: 8,
+    Advanced: 12,
+    Expert: 16,
+    Master: 20,
+  });
+
+  const FAILURE_XP_BY_DIFFICULTY = Object.freeze({
+    Beginner: 1,
+    Amateur: 2,
+    Intermediate: 4,
+    Advanced: 6,
+    Expert: 8,
+    Master: 10,
+  });
+  // ASTERHALL — Official University Level Progression
+  const MAX_UNIVERSITY_LEVEL = 100;
+  const GUEST_LEVEL_CAP = 10;
+
+  const LEVEL_STARTS = (() => {
+    const thresholds = [0, 3, 10, 24, 45, 75, 115, 165, 230, 310, 400];
+
+    for (let level = 11; level <= MAX_UNIVERSITY_LEVEL; level++) {
+      const n = level - 10;
+
+      const requiredXp = 5 * Math.round((90 + 2 * n + 0.18 * n * n) / 5);
+
+      thresholds.push(thresholds[level - 1] + requiredXp);
+    }
+
+    return Object.freeze(thresholds);
+  })();
   // Proposed, one-time milestone, currently tested with Beginner Sudoku completions only.
   const BEGINNER_MERIT_MILESTONE = {
     count: 10,
@@ -260,9 +286,59 @@
       Array.isArray(p.achievements)
     );
   }
+  function migrateDifficultyNames(p) {
+    if (!p) return p;
+
+    // Preserve existing game statistics.
+    Object.values(p.games || {}).forEach((stats) => {
+      if (
+        stats.byDifficulty &&
+        Object.hasOwn(stats.byDifficulty, "Impossible")
+      ) {
+        stats.byDifficulty.Master =
+          Number(stats.byDifficulty.Master || 0) +
+          Number(stats.byDifficulty.Impossible || 0);
+
+        delete stats.byDifficulty.Impossible;
+      }
+
+      if (stats.bestTimes && Object.hasOwn(stats.bestTimes, "Impossible")) {
+        const times = [
+          stats.bestTimes.Master,
+          stats.bestTimes.Impossible,
+        ].filter((time) => Number.isFinite(time) && time > 0);
+
+        if (times.length) {
+          stats.bestTimes.Master = Math.min(...times);
+        }
+
+        delete stats.bestTimes.Impossible;
+      }
+    });
+
+    // Preserve historical results.
+    (p.history || []).forEach((entry) => {
+      if (entry.difficulty === "Impossible") {
+        entry.difficulty = "Master";
+      }
+    });
+
+    // Preserve unfinished Sudoku puzzles.
+    if (p.sudokuDraft?.difficulty === "Impossible") {
+      p.sudokuDraft.difficulty = "Master";
+    }
+
+    return p;
+  }
+
   function saved(type) {
     const p = readJSON(STORE[type]);
-    return isValidProfile(p) && p.accountType === type ? p : null;
+
+    if (!isValidProfile(p) || p.accountType !== type) {
+      return null;
+    }
+
+    return migrateDifficultyNames(p);
   }
   function persist() {
     if (profile && activeType) {
@@ -271,26 +347,84 @@
     }
   }
   function levelThreshold(level) {
-    if (level <= 1) return 0;
-    if (level <= LEVEL_STARTS.length) return LEVEL_STARTS[level - 1];
-    let total = LEVEL_STARTS[LEVEL_STARTS.length - 1];
-    for (let next = 11; next <= level; next++) total += 72 + 14 * (next - 10); // provisional post-10 rule
-    return total;
+    const target = Math.max(
+      0,
+      Math.min(MAX_UNIVERSITY_LEVEL, Math.floor(level)),
+    );
+
+    return LEVEL_STARTS[target];
   }
+
   function universityLevel(totalXp) {
-    let l = 1;
-    while (l < 100 && totalXp >= levelThreshold(l + 1)) l++;
-    return l;
+    const xp = Math.max(0, Number(totalXp) || 0);
+
+    const maximumLevel =
+      activeType === "guest" ? GUEST_LEVEL_CAP : MAX_UNIVERSITY_LEVEL;
+
+    let level = 0;
+
+    while (level < maximumLevel && xp >= levelThreshold(level + 1)) {
+      level++;
+    }
+
+    return level;
   }
+  function qualifyingMasteryWins(stats, minimumDifficulty) {
+    return DIFFICULTIES.slice(minimumDifficulty).reduce(
+      (total, difficulty) =>
+        total + Number(stats.masteryWins?.[difficulty] || 0),
+      0,
+    );
+  }
+
+  function calculateMasteryRank(stats) {
+    let stage = 0;
+
+    for (let next = 1; next <= 6; next++) {
+      const wins = qualifyingMasteryWins(stats, next - 1);
+
+      if (wins < MASTERY_REQUIREMENTS[next]) break;
+
+      stage = next;
+    }
+
+    return MASTERY_RANKS[stage];
+  }
+
   function getGame(id) {
     if (!Object.hasOwn(GAMES, id)) throw new Error("Unknown Asterhall game");
+
     if (!profile.games || typeof profile.games !== "object") profile.games = {};
+
     const stats = (profile.games[id] ||= initialStats());
+
     if (!stats.byDifficulty)
       stats.byDifficulty = Object.fromEntries(DIFFICULTIES.map((d) => [d, 0]));
+
     if (!stats.bestTimes) stats.bestTimes = {};
-    if (!MASTERY_RANKS.includes(stats.masteryRank))
-      stats.masteryRank = "Novice";
+
+    // Recover existing legitimate mastery progress once.
+    if (!stats.masteryWins) {
+      stats.masteryWins = Object.fromEntries(DIFFICULTIES.map((d) => [d, 0]));
+
+      (profile.history || []).forEach((entry) => {
+        if (
+          entry.game === id &&
+          entry.source === `played-${id}` &&
+          ["won", "completed"].includes(entry.result)
+        ) {
+          const difficulty =
+            entry.difficulty === "Impossible" ? "Master" : entry.difficulty;
+
+          if (DIFFICULTIES.includes(difficulty)) {
+            stats.masteryWins[difficulty]++;
+          }
+        }
+      });
+    }
+
+    stats.masteryRank = calculateMasteryRank(stats);
+
     return stats;
   }
   function notify(message) {
@@ -1023,7 +1157,7 @@
       <div class="detail-stat"><span>${match ? "Matches played" : "Completions"} · ${safe(difficulty)}</span><strong>${number(stats.byDifficulty[difficulty] || 0)}</strong></div>
       ${match ? `<div class="detail-stat"><span>Wins / losses / draws</span><strong>${number(stats.wins)} / ${number(stats.losses)} / ${number(stats.draws)}</strong></div>` : `<div class="detail-stat"><span>Best time · ${safe(difficulty)}</span><strong>${best}</strong></div>`}
       <div class="detail-stat"><span>Total XP earned here</span><strong>${number(stats.xpEarned)}</strong></div>
-      <div class="detail-stat"><span>Mastery rank</span><strong>${safe(stats.masteryRank || "Novice")}</strong></div>`;
+      <div class="detail-stat"><span>Mastery rank</span><strong>${safe(stats.masteryRank || "Beginner")}</strong></div>`;
   }
   function openTestFromLibrary() {
     if (!selectedGame) return;
@@ -1041,8 +1175,8 @@
     // Keep the test form consistent with the games' distinct top difficulties.
     const finalOption = $("testDifficulty").options[5];
     if (finalOption) {
-      finalOption.value = isCheckers ? "Master" : "Impossible";
-      finalOption.textContent = isCheckers ? "Master" : "Impossible";
+      finalOption.value = "Master";
+      finalOption.textContent = "Master";
     }
   }
 
@@ -1265,6 +1399,16 @@
     if (result === "lost") stats.losses++;
     if (result === "draw") stats.draws++;
     stats.xpEarned += grantedXp;
+    // ASTERHALL — Individual Puzzle Mastery
+    if (
+      source === `played-${gameId}` &&
+      ["won", "completed"].includes(result)
+    ) {
+      stats.masteryWins[difficulty] =
+        Number(stats.masteryWins[difficulty] || 0) + 1;
+
+      stats.masteryRank = calculateMasteryRank(stats);
+    }
     let meritAward = 0;
     // Proposed milestone, NOT a finalized official reward policy.
     const beginnerCompletions =
@@ -1365,10 +1509,15 @@
     syncAchievements();
     syncPlayerTitles();
     const level = universityLevel(profile.totalXp);
-    const capped = activeType === "guest" && level >= 10;
-    const bottom = levelThreshold(level),
-      next = levelThreshold(level + 1);
-    const progress = capped
+
+    const capped = activeType === "guest" && level >= GUEST_LEVEL_CAP;
+
+    const maximumLevel = capped || level >= MAX_UNIVERSITY_LEVEL;
+
+    const bottom = levelThreshold(level);
+    const next = levelThreshold(level + 1);
+
+    const progress = maximumLevel
       ? 100
       : Math.round(((profile.totalXp - bottom) / (next - bottom)) * 100);
     $("headerProfile").hidden = false;
@@ -1387,7 +1536,9 @@
     );
     $("xpDetail").textContent = capped
       ? "Level 10 guest cap reached. Register to continue."
-      : `${number(profile.totalXp - bottom)} / ${number(next - bottom)} XP toward Level ${level + 1} (test thresholds)`;
+      : maximumLevel
+        ? "Maximum University Level Reached"
+        : `${number(profile.totalXp - bottom)} / ${number(next - bottom)} XP toward Level ${level + 1}`;
     $("meritBalance").textContent = number(profile.merit);
     // ASTERHALL — Update campus HUD
 
@@ -1399,7 +1550,9 @@
 
     $("hudXpText").textContent = capped
       ? "Maximum Guest Level"
-      : `${number(profile.totalXp - bottom)} / ${number(next - bottom)} XP`;
+      : maximumLevel
+        ? "Maximum University Level"
+        : `${number(profile.totalXp - bottom)} / ${number(next - bottom)} XP`;
 
     $("hudMerit").textContent = number(profile.merit);
     // ASTERHALL — Student Profile Overview
@@ -1418,7 +1571,9 @@
 
     $("overviewXPDetail").textContent = capped
       ? "Maximum Guest Level"
-      : `${number(profile.totalXp - bottom)} / ${number(next - bottom)} XP`;
+      : maximumLevel
+        ? "Maximum University Level"
+        : `${number(profile.totalXp - bottom)} / ${number(next - bottom)} XP`;
 
     $("overviewMerit").textContent = number(profile.merit);
     // Recorded timed gameplay from saved history.
@@ -1479,9 +1634,9 @@
         const game = GAMES[id];
         const stats = getGame(id);
 
-        const rank = stats.masteryRank || "Novice";
+        const rank = stats.masteryRank || "Beginner";
 
-        const stage = Math.max(1, MASTERY_RANKS.indexOf(rank) + 1);
+        const stage = Math.max(0, MASTERY_RANKS.indexOf(rank));
 
         return `
                 <div class="mastery-card">
@@ -1530,9 +1685,9 @@
     const stats = getGame(id);
     const isMatch = game.type === "match";
 
-    const rank = stats.masteryRank || "Novice";
+    const rank = stats.masteryRank || "Beginner";
 
-    const stage = Math.max(1, MASTERY_RANKS.indexOf(rank) + 1);
+    const stage = Math.max(0, MASTERY_RANKS.indexOf(rank));
 
     const history = profile.history.filter(
       (entry) =>
@@ -1763,11 +1918,11 @@
                     ${MASTERY_RANKS.map(
                       (name, i) => `
                         <div class="record-rank
-                            ${i + 1 === stage ? "current" : ""}">
+                            ${i === stage ? "current" : ""}">
 
                             <span>✦</span>
                             <strong>${safe(name)}</strong>
-                            <small>Stage ${i + 1}</small>
+                            <small>Stage ${i}</small>
 
                         </div>
                     `,
@@ -1780,9 +1935,19 @@
                 ${row("Games Played", number(stats.played))}
 
                 <p class="record-note">
-                    Mastery advancement requirements
-                    are not yet active.
-                </p>
+  ${
+    stage >= 6
+      ? "Congratulations! You have achieved Grandmaster mastery."
+      : `Next rank: ${MASTERY_RANKS[stage + 1]} —
+         ${Math.min(
+           qualifyingMasteryWins(stats, stage),
+           MASTERY_REQUIREMENTS[stage + 1],
+         )}
+         / ${MASTERY_REQUIREMENTS[stage + 1]}
+         victories at ${DIFFICULTIES[stage]}
+         difficulty or higher.`
+  }
+</p>
 
             </div>
         `;
@@ -2087,7 +2252,7 @@
       <div class="statistics-mastery">
         <small>Mastery</small>
         <strong>
-          ${safe(game.stats.masteryRank || "Novice")}
+          ${safe(game.stats.masteryRank || "Beginner")}
         </strong>
       </div>
 
@@ -2285,7 +2450,7 @@
             }
 
             ${row("◆", "XP Earned", number(game.stats.xpEarned))}
-            ${row("★", "Mastery", game.stats.masteryRank || "Novice")}
+            ${row("★", "Mastery", game.stats.masteryRank || "Beginner")}
           `,
             ),
           )
@@ -3216,45 +3381,39 @@
   const CAMPUS_PRESTIGE_RANKS = [
     {
       name: "Novice",
-      level: 1,
-      puzzles: 0,
-      mastery: 1,
-      games: 0,
-    },
-    {
-      name: "Apprentice",
       level: 10,
-      puzzles: 20,
-      mastery: 2,
+      mastery: 1,
       games: 1,
     },
     {
-      name: "Scholar",
-      level: 25,
-      puzzles: 100,
-      mastery: 3,
+      name: "Apprentice",
+      level: 20,
+      mastery: 2,
       games: 2,
+    },
+    {
+      name: "Scholar",
+      level: 35,
+      mastery: 3,
+      games: 3,
     },
     {
       name: "Senior Scholar",
       level: 50,
-      puzzles: 300,
       mastery: 4,
-      games: 2,
+      games: 5,
     },
     {
       name: "Master Scholar",
       level: 75,
-      puzzles: 750,
       mastery: 5,
-      games: 3,
+      games: 7,
     },
     {
       name: "Grandmaster",
       level: 100,
-      puzzles: 1500,
       mastery: 6,
-      games: 4,
+      games: 10,
     },
   ];
 
@@ -3263,15 +3422,11 @@
   let selectedTitleId = "puzzle_prodigy";
 
   function masteryStage(id) {
-    return Math.max(1, MASTERY_RANKS.indexOf(getGame(id).masteryRank) + 1);
+    return Math.max(0, MASTERY_RANKS.indexOf(getGame(id).masteryRank));
   }
 
   function prestigeRequirements(rank) {
     const level = universityLevel(profile.totalXp);
-
-    const puzzles = Object.keys(GAMES)
-      .filter((id) => GAMES[id].type === "puzzle")
-      .reduce((total, id) => total + getGame(id).completed, 0);
 
     const games = Object.keys(GAMES).filter(
       (id) => masteryStage(id) >= rank.mastery,
@@ -3284,12 +3439,7 @@
         target: rank.level,
       },
       {
-        label: "Puzzles Completed",
-        current: puzzles,
-        target: rank.puzzles,
-      },
-      {
-        label: `${MASTERY_RANKS[rank.mastery - 1]} Mastery`,
+        label: `${MASTERY_RANKS[rank.mastery]} Mastery`,
         current: games,
         target: rank.games,
       },
@@ -3297,19 +3447,16 @@
   }
 
   function currentCampusPrestige() {
-    let index = 0;
-
-    CAMPUS_PRESTIGE_RANKS.forEach((rank, i) => {
-      const eligible = prestigeRequirements(rank).every(
-        (requirement) => requirement.current >= requirement.target,
-      );
-
-      if (eligible) index = i;
-    });
+    // Academic promotions require examinations.
+    // Until examinations are implemented,
+    // all players retain Student standing.
 
     return {
-      ...CAMPUS_PRESTIGE_RANKS[index],
-      index,
+      name: "Student",
+      level: 0,
+      mastery: 0,
+      games: 0,
+      index: -1,
     };
   }
 
@@ -3501,7 +3648,7 @@
 
     const selected = catalog.find((title) => title.id === selectedTitleId);
 
-    const requirements = next ? prestigeRequirements(next) : [];
+    const requirements = prestigeRequirements(preview);
 
     const legacyPanel = document.querySelector("#tab-profile > .content-panel");
 
@@ -3594,9 +3741,7 @@
           </h3>
 
           <strong class="prestige-next-rank">
-            ${
-              next ? `Next Rank: ${safe(next.name)}` : "Maximum Campus Prestige"
-            }
+            ${`Requirements: ${safe(preview.name)}`}
           </strong>
 
           ${requirements
@@ -3635,12 +3780,25 @@
             `;
             })
             .join("")}
+<p class="record-note">
+  Academic examinations are coming soon.
+  Continue earning XP and puzzle mastery to prepare.
+</p>
 
+${
+  preview.games > Object.keys(GAMES).length
+    ? `<p class="record-note">
+      This promotion will become available as
+      the Puzzle Library expands.
+    </p>`
+    : ""
+}
           ${
             activeType === "guest"
               ? `
                 <small class="prestige-guest-note">
-                  Guest progression is limited to Level 10.
+                 Guests remain Students and are limited to Level 10.
+                 Registration is required for academic promotions.
                 </small>
               `
               : ""
